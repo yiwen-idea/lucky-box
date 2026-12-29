@@ -483,10 +483,11 @@
       .app-shell { max-width: calc(var(--app-h, 100dvh) * 1.9) !important; }
     }
     /* 禮物抽完 */
-    #soldOut { position: absolute; z-index: 20; display: flex; align-items: center; justify-content: center; }
+    .top-bar { z-index: 30; }
+    #soldOut { pointer-events: none; position: absolute; z-index: 20; display: flex; align-items: center; justify-content: center; }
     #soldOut.hidden { display: none; }
     .is-soldout .poke-cell { opacity: 0.38; filter: grayscale(0.5); cursor: default; }
-    .sold-card { padding: 24px 34px; border-radius: 20px; background: #fffaf1; border: 1px solid var(--bar-line); text-align: center; box-shadow: 0 12px 32px rgba(70, 45, 20, 0.28); }
+    .sold-card { pointer-events: auto; padding: 24px 34px; border-radius: 20px; background: #fffaf1; border: 1px solid var(--bar-line); text-align: center; box-shadow: 0 12px 32px rgba(70, 45, 20, 0.28); }
     #soldOutText { font-size: 28px; font-weight: 900; color: #3f3027; white-space: nowrap; }
     #refillBtn { min-height: 48px; margin-top: 14px; padding: 0 26px; border-radius: 12px; background: var(--bar-on); color: #fffaf1; font-size: 17px; font-weight: 700; white-space: nowrap; }
     @media (max-width: 420px) { .sold-card { padding: 18px 20px; } #soldOutText { font-size: 23px; } }
@@ -608,7 +609,7 @@
             <p id="acctName"></p>
             <p id="acctState"></p>
             <button id="logoutBtn" type="button">登出</button>
-            <button id="acctMore" type="button" class="open-sync">舊紀錄</button>
+            <button id="acctMore" type="button" class="open-sync">找回舊庫存</button>
           </div>
         </div>
       </div>
@@ -676,8 +677,8 @@
 
   <div id="cloudCover"><div class="cover-card">
     <h2>驚喜抽抽樂</h2>
-    <p id="cloudText" role="status">登入後會自動存檔，換裝置也能接著用</p>
-    <div id="coverActions">
+    <p id="cloudText" role="status">正在打開…</p>
+    <div id="coverActions" class="hidden">
       <button id="loginBtn" type="button" class="login-btn btn-retro"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.150-3.090-.380-4.550H24v9.020h12.940c-.580 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.480-1.450-.760-2.990-.760-4.590s.270-3.140.760-4.590l-7.980-6.190C.920 16.460 0 20.120 0 24c0 3.880.920 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>用 Google 帳號登入</button>
       <button id="guestBtn" type="button" class="btn-retro">先不登入，直接開始</button>
       <p class="fine">禮物、照片和紀錄只存在<b>你自己的 Google 雲端硬碟</b>，做網頁的人看不到。這個網頁也看不到你雲端硬碟裡的其他檔案。拍照時請不要拍到孩子的臉。</p>
@@ -689,16 +690,16 @@
   <div id="syncModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
     <div class="relative bg-white rounded-3xl max-w-md w-full max-h-[88vh] flex flex-col p-5 shadow-2xl">
       <button id="xSync" type="button" class="x-btn" aria-label="關閉" title="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <h3 class="text-lg font-black text-stone-800">舊紀錄</h3>
+      <h3 class="text-lg font-black text-stone-800">找回舊庫存</h3>
       <p id="syncLine" class="mt-2 text-sm font-bold"></p>
       <p id="whoLine" class="text-sm text-stone-600 break-all"></p>
       <button id="againBtn" type="button" class="login-btn btn-retro hidden mt-3 py-3 rounded-xl bg-amber-500 text-white font-black text-base">用 Google 帳號登入</button>
       <div id="guestHelp" class="hidden mt-3 text-sm text-stone-700 leading-relaxed">
-        <p>登入後，庫存會自動備份，換手機、平板或電腦都能接著用。</p>
+        <p>登入後會自動存檔，換手機、平板或電腦都能接著用。</p>
 <p class="mt-2">資料只存在你自己的 Google 雲端硬碟，做網頁的人看不到。</p>
       </div>
       <div id="backupArea" class="flex flex-col min-h-0 mt-3">
-        <p class="text-sm text-stone-600">每天會自動留一份舊的，最多 10 份。弄亂了，就退回之前的樣子。</p>
+        <p class="text-sm text-stone-600">每天會自動留一份，最多 10 份。弄亂了，選一份按「恢復」，就會變回那時候的庫存。</p>
         <div id="backupList" class="overflow-y-auto min-h-0 flex-1 mt-2"></div>
       </div>
       <div class="flex gap-2 mt-3">
@@ -822,7 +823,7 @@
       <div class="flex gap-2 mt-3">
         <button id="confirmDirectBtn" type="button" class="btn-retro flex-1 py-3 rounded-xl bg-orange-700 text-white font-black text-base shadow disabled:opacity-40">登記，更新庫存</button>
       </div>
-      <button type="button" class="open-log mt-3 text-sm font-bold text-sky-800 underline">看領取紀錄</button>
+      <button type="button" class="open-log mt-3 text-sm font-bold text-sky-800 underline">領取紀錄</button>
     </div>
   </div>
 
@@ -830,7 +831,7 @@
   <div id="logModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
     <div class="relative bg-white rounded-3xl max-w-xl w-full max-h-[88vh] flex flex-col p-5 shadow-2xl">
       <button id="xLog" type="button" class="x-btn" aria-label="關閉" title="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <h3 class="text-lg font-black text-stone-800">禮物紀錄</h3>
+      <h3 class="text-lg font-black text-stone-800">領取紀錄</h3>
       <p class="text-sm text-stone-600 mt-1 mb-2">登記錯了就按「復原」，庫存會自動改回來。最多保留 300 筆。</p>
       <div id="logList" class="overflow-y-auto flex-1 min-h-0"></div>
       <button id="closeLogBtn" type="button" class="btn-retro mt-3 py-3 rounded-xl bg-amber-500 text-white font-black text-base shadow">關閉</button>
@@ -857,6 +858,7 @@
 
         <h3>第一次使用</h3>
         <ol>
+          <li>想留住禮物，先按右上角的「登入」，選自己的 Google 帳號。只是試玩可以跳過。</li>
           <li>按「店長專用」，再按「拍一堆」。禮物分開擺在素色桌面，從正上方拍。</li>
           <li>檢查框框。框錯可以合併、刪除，漏掉的用手指拖一個框。</li>
           <li>填名稱和份數，按「放進庫存」。格子會先放滿，多的留在庫存。</li>
@@ -867,7 +869,7 @@
         <ul>
           <li>孩子點一格，看到禮物後按「收下禮物」，那一格會自動補上新的。</li>
           <li>抽到「再抽一次」時按鈕會閃，請他再選一格。庫存用完後，補上的格子才會變成「再抽一次」。</li>
-          <li>禮物全部抽完，格子就不能再戳，會提醒「請店長補貨」。</li>
+          <li>禮物全部抽完，格子會變淡，中間出現「店長補貨」，按下去就能補。</li>
         </ul>
 
         <h3>不想戳，想直接領或換禮物</h3>
@@ -886,17 +888,18 @@
           <li>再拍一次照片，填一樣的名稱，數量會直接加上去。</li>
           <li>禮物名稱的注音會自動標。破音字標錯時，編輯禮物，點那個字就能換讀音。</li>
           <li>想指定某一格放什麼，按「店長專用」後直接點那一格。指定過的不會被自動換掉。</li>
-          <li>想全部重新洗牌，到「庫存」按「打亂重放」。</li>
+          <li>想全部重新洗牌，到「庫存」按「打亂重放」，指定過的格子也會一起重放。</li>
         </ul>
 
         <h3>小提醒</h3>
         <ul>
           <li><b>有登入：</b>用同一個 Google 帳號登入，手機、平板、電腦看到的是同一份庫存。放禮物、抽獎、改庫存都會自動存檔，不用按任何按鈕。</li>
-          <li><b>沒登入：</b>可以玩，但關掉網頁後禮物不會保留，下次要重新放。</li>
-          <li>「店長專用」出現紅色驚嘆號，可能是庫存快沒了，或是還沒存好。打開「庫存」看一下就知道。</li>
-          <li>禮物、照片和紀錄只存在你自己的 Google 雲端硬碟，做網頁的人看不到。</li>
-          <li>「店長專用」看得到每格的禮物，用完記得按回「開始抽」。重新打開網頁，一定是抽獎畫面。</li>
-          <li>共用的平板用完要登出：按右上角的雲朵，再按「登出」。</li>
+          <li><b>沒登入：</b>直接就能玩，但關掉網頁後禮物不會保留。關掉之前登入，剛才放的禮物會自動放進你的帳號。</li>
+          <li>還沒存好時，「店長專用」旁邊也會出現紅色「!」。先不要關網頁，有網路就會自動再存。</li>
+          <li>登入後，禮物、照片和紀錄只存在你自己的 Google 雲端硬碟，做網頁的人看不到。</li>
+          <li>「店長專用」看得到每格的禮物，用完記得按回「開始抽」。</li>
+          <li>登入後不小心弄亂或清空了，按右上角的雲朵，再按「找回舊庫存」。</li>
+          <li>共用的平板用完要登出：按右上角的雲朵，再按「登出」。資料還會在你的帳號裡。</li>
         </ul>
         <p class="mt-5 text-xs text-stone-500">注音資料整理自中華民國教育部《國語辭典簡編本》與《重編國語辭典修訂本》，依創用 CC 姓名標示－禁止改作 3.0 臺灣授權使用。</p>
       </div>
@@ -1320,6 +1323,17 @@
 
       const sampleItems = (qty) => SAMPLE_GIFTS.map((s) => ({ id: newId(), name: s.name, art: s.art, emoji: '', image: '', qty, sample: true }));
 
+      // 一開始的範例：剛好放滿每一格，庫存是 0
+      function sampleBox() {
+        const n = state.count;
+        state.items = sampleItems(0);
+        state.items.forEach((it, i) => { it.qty = Math.floor(n / SAMPLE_GIFTS.length) + (i < n % SAMPLE_GIFTS.length ? 1 : 0); });
+        state.cells = [];
+        reshuffle();
+      }
+      // 還沒放過自己的禮物，也沒有庫存
+      const onlySamples = () => state.items.length > 0 && !stockTotal() && state.items.every((it) => it.sample);
+
       // 從庫存隨機抽一份（數量多的較容易抽到）
       function drawFromStock() {
         let r = Math.random() * stockTotal();
@@ -1400,7 +1414,7 @@
         const filled = fillFromStock();
         const ok = saveState();
         renderUI();
-        if (ok) showNotice(`${clearedSamples ? '範例禮物已收掉。' : ''}放進格子 ${filled} 份，庫存還有 ${stockTotal()} 份`);
+        if (ok) showNotice(`${clearedSamples ? '範例禮物已收掉。' : ''}${filled ? `放進格子 ${filled} 份，` : '放好了，'}庫存還有 ${stockTotal()} 份${cloud.guest ? '。想留住，關掉網頁前記得登入' : ''}`);
       }
 
       // 舊版存檔轉成庫存格式
@@ -1443,8 +1457,7 @@
         if (!Array.isArray(state.cells)) state.cells = [];
         if (!Array.isArray(state.log)) state.log = [];
         if (!loaded) {
-          state.items = PRESET || sampleItems(3);
-          reshuffle();
+          if (PRESET) { state.items = PRESET; reshuffle(); } else sampleBox();
         }
         if (state.cells.length !== state.count) setCount(state.count);
         // 上次戳開後還沒按「收下」就關掉的格子
@@ -1676,7 +1689,7 @@
         if (theirs.by === DEVICE) { drive.files.set('main.json', latest); return; }
         if (!(await keepBackup(backupId(), theirs, 'other'))) throw { code: google_.token ? 'unavailable' : 'signin' };
         drive.files.set('main.json', latest);
-        showNotice('另一台也改過庫存，那一份已經留在備份裡');
+        showNotice('另一台也改過庫存，那一份收在「找回舊庫存」裡');
       }
 
       // 畫面開著時，定時看看另一台有沒有更新
@@ -1739,8 +1752,8 @@
 
       const isInline = (v) => typeof v === 'string' && v.startsWith('data:');
 
-      const SYNC_TEXT = { ok: '已登入，自動備份到你的 Google 雲端硬碟', saving: '正在備份…', off: '還沒備份到雲端，會自動重試', guest: '沒有登入，關掉網頁後禮物不會保留', signin: '登入時間到了，請按下面的按鈕繼續備份' };
-      const SYNC_BTN = { ok: '已自動存好', saving: '自動存檔中…', off: '還沒存好，會自動再試', guest: '沒有登入，不會保留', signin: '登入到期，請按右上角重新登入' };
+      const SYNC_TEXT = { ok: '已登入，自動存到你的 Google 雲端硬碟', saving: '正在存檔…', off: '還沒存好，會自動再試', guest: '沒有登入，關掉網頁後禮物不會保留', signin: '登入時間到了，請按下面的按鈕繼續存檔' };
+      const SYNC_BTN = { ok: '已自動存好', saving: '自動存檔中…', off: '還沒存好，會自動再試', guest: '沒有登入，關掉後不會保留', signin: '登入到期，請按右上角重新登入' };
       function setSync(kind) {
         const el = document.getElementById('syncBtn');
         el.dataset.kind = kind;
@@ -1857,6 +1870,7 @@
           }
           cloud.fails = 0;
           clearLocal();
+          if (cloud.moveGuest) { cloud.moveGuest = false; try { localStorage.removeItem(STATE_KEY); } catch (e) {} }
           setSync('ok');
         } catch (e) {
           cloud.dirty = true;
@@ -1868,7 +1882,7 @@
           cloud.fails++;
           setSync('off');
           if (cloud.fails === 1) {
-            showNotice(e && e.code === 'quota_exceeded' ? '你的 Google 雲端硬碟滿了，這次的變更沒有存到' : '網路不穩，變更還沒存到雲端，會自動重試');
+            showNotice(e && e.code === 'quota_exceeded' ? '你的 Google 雲端硬碟滿了，這次的變更沒有存到' : '網路不穩，還沒存好，會自動再試');
           }
           if (cloud.fails < 20) cloud.timer = setTimeout(flushCloud, Math.min(30000, 3000 * cloud.fails));
         } finally {
@@ -1908,8 +1922,7 @@
             applyRemote(data);
             if (state.cells.length !== state.count) setCount(state.count);
           } else {
-            state.items = sampleItems(3);
-            reshuffle();
+            sampleBox();
           }
           cloud.ready = true;
           hide('cloudCover');
@@ -1922,7 +1935,7 @@
           if (fillFromStock()) changed = true;
           if (changed) saveState();
           renderUI();
-          if (!data) showNotice('登入成功！放進自己的禮物後，會自動備份到你的雲端硬碟');
+          if (!data) showNotice('登入成功！放進自己的禮物後，會自動存檔');
           return;
         }
         if (!data || cloud.dirty || cloud.busy) return;
@@ -1941,19 +1954,9 @@
         } catch (e) {}
         const inApp = /Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent);
         if (inApp) {
-          tell('Google 不允許在 LINE、Facebook 這類 App 裡登入。請按右上角選單，用 Safari 或 Chrome 打開這個網頁。');
-          $('loginBtn').classList.add('hidden');
+          google_.inApp = true;
         }
-        $('guestBtn').addEventListener('click', () => {
-          if (cloud.ready) return;
-          cloud.guest = true;
-          state.items = sampleItems(3);
-          reshuffle();
-          hide('cloudCover');
-          setSync('guest');
-          renderUI();
-          showNotice('沒有登入，關掉網頁後禮物不會保留');
-        });
+        $('guestBtn').addEventListener('click', enterGuest);
         document.querySelectorAll('.login-btn').forEach((b) => b.addEventListener('click', () => signIn(b)));
         setInterval(watchMain, 25000);
         document.addEventListener('visibilitychange', watchMain);
@@ -1964,17 +1967,44 @@
         setInterval(renewWhenQuiet, 5000);
         backFromGoogle();
         if (loadToken()) { await openMine(); return; }
-        if (inApp) return;
+        if (inApp) { enterGuest(); return; }
         if (canRenew()) {
           $('coverActions').classList.add('hidden');
           tell('正在自動登入…');
           if (goRenew()) return;
           $('coverActions').classList.remove('hidden');
         }
-        tell(auto.hint ? '請按一下登入，就能接著用上次的庫存' : '登入後會自動存檔，換裝置也能接著用');
+        // 沒登入過就直接開始玩，想登入再按右上角；登入過但要重新確認身分，才停在登入畫面
+        if (!auto.hint) { enterGuest(); return; }
+        $('coverActions').classList.remove('hidden');
+        tell('請按一下登入，就能接著用上次的庫存');
+      }
+
+      // 重新整理後要說的一句話
+      const leaveWord = (text) => { try { sessionStorage.setItem('poke_lottery_word', text); } catch (e) {} };
+      // 不登入也能玩，但不留資料：每次打開都從範例開始
+      function enterGuest() {
+        if (cloud.ready) return;
+        cloud.guest = true;
+        sampleBox();
+        hide('cloudCover');
+        setSync('guest');
+        renderUI();
+        try {
+          const word = sessionStorage.getItem('poke_lottery_word');
+          if (word) { sessionStorage.removeItem('poke_lottery_word'); showNotice(word); }
+        } catch (e) {}
+      }
+      // 沒有登入功能的舊版，曾經把禮物存在這台裝置：第一次登入時搬進帳號
+      function oldDeviceGifts() {
+        try {
+          const old = cleanBackup({ app: 'poke-lottery', state: JSON.parse(localStorage.getItem(STATE_KEY) || 'null') });
+          return old && old.items.some((it) => !it.sample) ? old : null;
+        } catch (e) { return null; }
       }
 
       async function signIn(btn) {
+        if (google_.inApp) { showNotice('請用 Safari 或 Chrome 打開這個網頁再登入，LINE、Facebook 裡不能登入'); return; }
         btn.disabled = true;
         try {
           await askGoogle();
@@ -2015,11 +2045,27 @@
           cloud.ref = driveCol.doc('main');
           cloud.assets = { upload: (blob) => drive.create(`photo-${newId()}`, blob) };
           const snap = await cloud.ref.get();
+          // 登入前在這台裝置放好的禮物（範例不算）
+          const local = cloud.guest && state.items.some((it) => !it.sample) ? JSON.parse(JSON.stringify(state)) : oldDeviceGifts();
+          const placed = cloud.guest && state.items.some((it) => !it.sample);
           let wait = null;
           try { wait = JSON.parse(localStorage.getItem(waitKey()) || 'null'); } catch (e) {}
           cloud.guest = false;
           cloud.ready = false;
           onCloud(snap);
+          if (local && !snap.exists) {
+            const { items, cells, log, count, autoRefill } = local;
+            state = { ...state, items, cells, log, count, autoRefill };
+            cloud.moveGuest = true;
+            if (state.cells.length !== state.count) setCount(state.count);
+            fillFromStock();
+            saveState();
+            renderUI();
+            showNotice('登入成功！剛才的禮物已經放進你的帳號');
+          } else if (local && placed) {
+            const kept = await keepBackup(backupId(), { ...local, by: DEVICE, savedAt: Date.now(), items: local.items.map((it) => (isInline(it.image) ? { ...it, image: '' } : it)) }, 'guest');
+            showNotice(kept ? '已換成你帳號裡的庫存，登入前放的收在「找回舊庫存」裡' : '已換成你帳號裡的庫存');
+          }
           if (auto.mode === 'edit') { state.mode = 'edit'; renderUI(); }
           auto.mode = '';
           if (wait) {
@@ -2032,11 +2078,11 @@
               fillFromStock();
               saveState();
               renderUI();
-              showNotice('上次還沒備份的變更，已經接著存好');
+              showNotice('上次還沒存好的變更，已經接著存好');
             } else if (mine) {
               if (!(await keepBackup(backupId(), { ...wait, by: DEVICE, items: wait.items.map((it) => (isInline(it.image) ? { ...it, image: '' } : it)) }, 'other'))) throw { code: google_.token ? 'unavailable' : 'signin' };
               clearLocal();
-              showNotice('這台有一份沒存到的庫存，已經放進備份裡');
+              showNotice('這台有一份沒存好的庫存，收在「找回舊庫存」裡');
             }
           }
         } catch (e) {
@@ -2047,7 +2093,7 @@
       }
 
       /* 登入與自動備份視窗 */
-      const BACKUP_TEXT = { day: '當天變動前', clear: '全部清空前', restore: '還原前', other: '另一台存的' };
+      const BACKUP_TEXT = { day: '當天變動前', clear: '全部清空前', restore: '還原前', other: '另一台存的', guest: '登入前放的' };
       async function openSync() {
         hide('helpModal');
         show('syncModal');
@@ -2066,10 +2112,10 @@
           const docs = (await cloud.col.get()).docs.filter((d) => d.id.startsWith('bk-')).map((d) => ({ id: d.id, data: d.data() })).sort((a, b) => (b.id < a.id ? -1 : 1));
           box.innerHTML = docs.map(({ id, data }) => {
             const n = (data.items || []).reduce((s, it) => s + (Number(it.qty) || 0), 0) + (data.cells || []).filter((x) => x.gid && !x.poked).length;
-            return `<div class="log-row"><span class="what"><b>${esc(timeText(Number(data.savedAt) || Number(data.backupAt) || 0))}</b><small>${BACKUP_TEXT[data.kind] || ''}・${n} 份禮物</small></span><button type="button" data-back="${esc(id)}">退回</button></div>`;
-          }).join('') || '<p class="py-4 text-sm font-bold text-stone-500">還沒有舊備份。明天第一次變動庫存時，會自動留下今天的。</p>';
+            return `<div class="log-row"><span class="what"><b>${esc(timeText(Number(data.savedAt) || Number(data.backupAt) || 0))}</b><small>${BACKUP_TEXT[data.kind] || ''}・${n} 份禮物</small></span><button type="button" data-back="${esc(id)}">恢復</button></div>`;
+          }).join('') || '<p class="py-4 text-sm font-bold text-stone-500">還沒有舊庫存。明天第一次改庫存時，會自動留下今天的。</p>';
         } catch (e) {
-          box.innerHTML = '<p class="py-4 text-sm font-bold text-stone-500">讀不到舊備份，請稍後再試。</p>';
+          box.innerHTML = '<p class="py-4 text-sm font-bold text-stone-500">讀不到舊庫存，請稍後再試。</p>';
         }
       }
       function bindSync() {
@@ -2088,9 +2134,10 @@
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') acctMenu(false); });
         document.querySelectorAll('.open-sync').forEach((b) => b.addEventListener('click', openSync));
         $('logoutBtn').addEventListener('click', () => {
-          if (cloud.dirty || cloud.busy) { showNotice('還有變更沒備份好，等存好再登出'); return; }
+          if (cloud.dirty || cloud.busy) { showNotice('還有變更沒存好，請等一下再登出'); return; }
           rememberMe('');
           dropToken();
+          leaveWord('已登出。資料還在你的 Google 帳號裡');
           location.reload();
         });
         let armed = 0;
@@ -2102,7 +2149,7 @@
             return;
           }
           armed = 0;
-          if (cloud.busy) { showNotice('正在備份，請等一下再刪除'); return; }
+          if (cloud.busy) { showNotice('正在存檔，請等一下再刪除'); return; }
           clearTimeout(cloud.timer);
           cloud.busy = true;
           try {
@@ -2110,6 +2157,7 @@
             clearLocal();
             rememberMe('');
             dropToken();
+            leaveWord('你的資料已經全部刪除，也登出了');
             location.reload();
           } catch (e) {
             cloud.busy = false;
@@ -2123,12 +2171,12 @@
           if (!btn.dataset.armed) {
             btn.dataset.armed = '1';
             btn.textContent = '確定？';
-            setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = '退回'; } }, 4000);
+            setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = '恢復'; } }, 4000);
             return;
           }
           const snap = await cloud.col.doc(btn.dataset.back).get().catch(() => null);
           const next = snap && snap.exists ? cleanBackup({ app: 'poke-lottery', state: snap.data() }) : null;
-          if (!next) { showNotice('這份備份讀不到，庫存沒有變動'); return; }
+          if (!next) { showNotice('這份舊庫存讀不到，現在的庫存沒有變動'); return; }
           backupBefore('restore');
           const { theme, zhuyin, sound, ...shared } = next;
           state = { ...state, ...shared };
@@ -2138,7 +2186,7 @@
           saveState();
           refreshOpenViews();
           hide('syncModal');
-          showNotice(`退回好了，共 ${giftsLeft()} 份禮物`);
+          showNotice(`恢復好了，共 ${giftsLeft()} 份禮物`);
         });
       }
 
@@ -2358,7 +2406,7 @@
         $('zhuyinToggleBtn').classList.toggle('on', state.zhuyin);
 
         const stock = stockTotal();
-        const low = stock <= LOW_TOTAL;
+        const low = stock <= LOW_TOTAL && !onlySamples();
         $('modeEditBtn').innerHTML = `店長專用 <span class="mgr-arrow" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.500 4.500 6 8l3.500-3.500"/></svg></span>${low ? '<span class="low-dot" title="庫存快沒了">!</span>' : ''}`;
         $('stockNum').textContent = stock;
         $('stockBtn').classList.toggle('stock-low', low);
@@ -2369,11 +2417,11 @@
         });
 
         $('boardTitle').innerHTML = `<span class="t1">${renderZhuyinHtml('點數兌換')}</span> <span class="t2">${renderZhuyinHtml('驚喜抽抽樂')}</span>`;
-        $('boardSubtitle').innerHTML = phrases(editing ? ['點格子', '可以換禮物'] : ['挑一格戳下去，', '看看抽到', '什麼禮物！']);
+        $('boardSubtitle').innerHTML = phrases(editing ? ['點格子', '可以換禮物'] : !revealing && !boardGifts() ? (giftsLeft() || onlySamples() ? ['再開一盒，', '繼續抽驚喜！'] : ['下次再來', '抽驚喜！']) : ['挑一格戳下去，', '看看抽到', '什麼禮物！']);
         const left = giftsLeft();
         $('statusBadge').innerHTML = left
           ? `<span class="phrase">${renderZhuyinHtml('還有')} ${left} ${renderZhuyinHtml('份')}</span>${phrases(['禮物'])}`
-          : phrases(['禮物抽完了，', '請店長補貨']);
+          : onlySamples() ? phrases(['範例抽完了']) : phrases(['禮物抽完了，', '請店長補貨']);
 
         const grid = $('cellsGrid');
         grid.className = `relative z-10 grid gap-2 sm:gap-2.5 mx-auto ${window.innerWidth >= 768 ? '' : getGridColsClass(state.count)}`;
@@ -2408,8 +2456,8 @@
           grid.querySelectorAll('.poke-cell').forEach((el) => { el.disabled = true; });
           Object.assign($('soldOut').style, { left: `${grid.offsetLeft}px`, top: `${grid.offsetTop}px`, width: `${grid.offsetWidth}px`, height: `${grid.offsetHeight}px` });
           // 庫存還有，只是這一盒的格子都抽完了（例如關掉自動補貨）
-          $('soldOutText').innerHTML = renderZhuyinHtml(left ? '這盒抽完了' : '禮物抽完了');
-          $('refillBtn').innerHTML = renderZhuyinHtml(left ? '換一盒新的' : '店長補貨');
+          $('soldOutText').innerHTML = renderZhuyinHtml(left ? '這盒抽完了' : onlySamples() ? '範例抽完了' : '禮物抽完了');
+          $('refillBtn').innerHTML = renderZhuyinHtml(left ? '換一盒新的' : onlySamples() ? '再玩一次' : '店長補貨');
         }
       }
 
@@ -2444,7 +2492,7 @@
         revealOpenedAt = Date.now();
         const item = itemOf(cell);
         const zy = renderZhuyinHtml;
-        const none = !item && giftsLeft() === 0;
+        const none = !item && !boardGifts();
         $('revealHeading').innerHTML = item ? `🎉 ${zy('恭喜抽中')}！` : none ? zy('禮物抽完了') : `${zy('還有機會')}！`;
         $('revealCellLabel').innerHTML = `${zy('第')} ${idx + 1} ${zy('格')}`;
         $('revealVisual').innerHTML = none ? artSvg('gift') : giftVisual(item);
@@ -2500,7 +2548,7 @@
       /* ---------- 庫存 ---------- */
       function renderStockSummary() {
         const total = stockTotal();
-        $('stockSummary').innerHTML = `庫存 <b>${total}</b> 份，格子裡 <b>${giftsLeft() - total}</b> 份${total <= LOW_TOTAL ? `<span class="tag ${total ? 'warn' : 'out'}">${total ? '快沒了，該補貨囉' : '庫存空了，該補貨囉'}</span>` : ''}`;
+        $('stockSummary').innerHTML = `庫存 <b>${total}</b> 份，格子裡 <b>${giftsLeft() - total}</b> 份${onlySamples() ? '<span class="tag warn">現在放的是範例</span>' : total <= LOW_TOTAL ? `<span class="tag ${total ? 'warn' : 'out'}">${total ? '快沒了，該補貨囉' : '庫存空了，該補貨囉'}</span>` : ''}`;
       }
       function renderStock() {
         renderStockSummary();
@@ -2508,7 +2556,7 @@
         const sorted = [...state.items].sort((a, b) => a.qty - b.qty);
         $('stockList').innerHTML = sorted.length ? sorted.map((it) => {
           const held = inCells(it.id);
-          const tag = it.qty > LOW_ITEM ? '' : it.qty ? '<span class="tag warn">快沒了</span>' : held ? '<span class="tag warn">只剩格子裡</span>' : '<span class="tag out">沒有了</span>';
+          const tag = onlySamples() ? '' : it.qty > LOW_ITEM ? '' : it.qty ? '<span class="tag warn">快沒了</span>' : held ? '<span class="tag warn">只剩格子裡</span>' : '<span class="tag out">沒有了</span>';
           return `
             <div class="stock-row" data-id="${it.id}">
               <button type="button" class="pic" data-act="edit" aria-label="編輯 ${esc(it.name || '未命名')}">${giftVisual(it)}</button>
@@ -3128,9 +3176,10 @@
       $('modePlayBtn').addEventListener('click', () => setMode('play'));
       $('refillBtn').addEventListener('click', () => {
         if (revealing) return;
-        if (!stockTotal()) { setMode('edit'); openStock(); return; }
+        const replay = onlySamples();
+        if (!stockTotal() && !replay) { setMode('edit'); openStock(); return; }
         playClickSound();
-        reshuffle();
+        if (replay) sampleBox(); else reshuffle();
         saveState();
         renderUI();
       });
@@ -3153,8 +3202,9 @@
       document.querySelectorAll('.count-btn').forEach((btn) => btn.addEventListener('click', () => {
         if (revealing) return;
         playClickSound();
+        const fresh = onlySamples() && !state.log.length;
         setCount(Number(btn.dataset.count));
-        fillFromStock();
+        if (fresh) sampleBox(); else fillFromStock();
         saveState();
         renderUI();
       }));
@@ -3207,8 +3257,7 @@
       // 點任何地方，提示就收起來
       document.addEventListener('pointerdown', () => $('noticeBar').classList.add('hidden'), true);
 
-      state.items = sampleItems(3);
-      reshuffle();
+      sampleBox();
       bindSync();
       renderUI();
       startCloud();
