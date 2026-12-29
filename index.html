@@ -3,11 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>點數兌換 驚喜抽抽樂</title>
+  <title>點數兌換驚喜抽抽樂</title>
+  <meta name="description" content="像市售戳戳樂的點數兌換抽獎網頁。拍照放禮物、自動算庫存、可顯示注音，資料存在自己的 Google 雲端硬碟。" />
+  <script src="https://accounts.google.com/gsi/client" async></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Inter:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;700;900&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
   <style>
+    :root { color-scheme: light; }
+    #syncBtn { font-size: 14px; font-weight: 700; color: #57534e; }
+    #syncBtn[data-kind="ok"] { color: #166534; }
+    #syncBtn[data-kind="off"], #syncBtn[data-kind="signin"] { color: #b91c1c; }
+    #syncBtn:not(:disabled) { min-height: 44px; padding: 0 16px; margin-top: 6px; border-radius: 12px; background: #dc2626; color: #fff; }
+    #accountBtn { min-height: 44px; font-size: 14px; font-weight: 700; color: #57534e; text-decoration: underline; }
+    #stockBtn { position: relative; }
+    body:is([data-sync="off"], [data-sync="signin"]) :is(#modeEditBtn, #stockBtn)::after { content: "!"; position: absolute; top: -5px; right: -5px; width: 18px; height: 18px; border-radius: 50%; background: #dc2626; color: #fff; font-size: 12px; font-weight: 900; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #fff; }
+    #syncLine { color: #8a4b00; }
+    #syncLine[data-kind="ok"] { color: #166534; }
+    #syncLine[data-kind="off"] { color: #a51d1d; }
+    #cloudCover.hidden, #loginBtn.hidden { display: none; } .cover-card { width: 100%; max-width: 420px; text-align: center; }
+    .cover-card h2 { margin: 0 0 10px; font-family: "Huninn", "Noto Sans TC", sans-serif; font-size: 40px; line-height: 1.2; color: #b5352a; }
+    #cloudCover #cloudText { margin: 0 auto; }
+    #coverActions { margin-top: 24px; }
+    #loginBtn, #guestBtn { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 54px; border-radius: 14px; font-size: 18px; font-weight: 700; }
+    #loginBtn { background: #fff; color: #1f1f1f; border: 1.5px solid #747775; }
+    #loginBtn svg { width: 22px; height: 22px; }
+    #loginBtn.hidden { display: none; } #guestBtn { margin-top: 10px; background: transparent; color: #7c2d12; text-decoration: underline; }
+    #cloudCover .fine { margin: 16px auto 0; font-size: 14px; font-weight: 400; color: #5b4636; }
+    #cloudCover .fine a { color: #075985; text-decoration: underline; }
+    #cloudCover { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 24px; background: #fff3d6; }
+    #cloudCover p { max-width: 22em; text-align: center; font-size: 20px; font-weight: 700; line-height: 1.6; color: #7c2d12; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
@@ -451,6 +476,20 @@
     /* 使用說明：唯一另外上色的按鈕，讓第一次用的人找得到 */
     #helpBtn .bar-ico { width: 32px; height: 32px; padding: 4px; border-radius: 50%; background: #2f6f68; color: #fffaf1; stroke-width: 2.4; }
     .top-bar #helpBtn:hover { background-color: transparent; }
+
+    /* 用看得到的高度排滿一頁 */
+    @media (min-width: 768px) {
+      body { min-height: 0; height: var(--app-h, 100dvh); }
+      .app-shell { max-width: calc(var(--app-h, 100dvh) * 1.9) !important; }
+    }
+    /* 禮物抽完 */
+    #soldOut { position: absolute; z-index: 20; display: flex; align-items: center; justify-content: center; }
+    #soldOut.hidden { display: none; }
+    .is-soldout .poke-cell { opacity: 0.38; filter: grayscale(0.5); cursor: default; }
+    .sold-card { padding: 24px 34px; border-radius: 20px; background: #fffaf1; border: 1px solid var(--bar-line); text-align: center; box-shadow: 0 12px 32px rgba(70, 45, 20, 0.28); }
+    #soldOutText { font-size: 28px; font-weight: 900; color: #3f3027; white-space: nowrap; }
+    #refillBtn { min-height: 48px; margin-top: 14px; padding: 0 26px; border-radius: 12px; background: var(--bar-on); color: #fffaf1; font-size: 17px; font-weight: 700; white-space: nowrap; }
+    @media (max-width: 420px) { .sold-card { padding: 18px 20px; } #soldOutText { font-size: 23px; } }
     .tear-cover { position: absolute; inset: 0; }
     .tear-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
     .paper-scrap {
@@ -497,9 +536,33 @@
       z-index: 60;
       animation: confettiFall 0.9s ease-out forwards;
     }
+
+    /* 雲端帳號 */
+    .acct { position: relative; }
+    #acctBtn { display: inline-flex; align-items: center; gap: 6px; }
+    #acctBtn .tick { display: none; }
+    #acctBtn:is([data-kind="ok"], [data-kind="saving"]) { border-color: transparent; padding: 0 9px; }
+    #acctBtn:is([data-kind="ok"], [data-kind="saving"]) .tick { display: inline; }
+    #acctBtn[data-kind="guest"] { background-color: var(--bar-on); border-color: var(--bar-on); color: #fffaf1; }
+    #acctBtn:is([data-kind="signin"], [data-kind="off"]) { border-color: var(--bar-warn); color: var(--bar-warn); }
+    #acctBtn[aria-expanded="true"] { background-color: var(--bar-tint); }
+    #acctText:empty { display: none; }
+    #acctMenu { position: absolute; z-index: 30; top: calc(100% + 12px); right: 0; width: 248px; padding: 16px; background: var(--bar-paper); border: 1px solid var(--bar-line); border-radius: 14px; box-shadow: 0 8px 24px rgba(70, 45, 20, 0.18); color: var(--bar-ink); text-align: left; }
+    #acctMenu.hidden { display: none; }
+    #acctName { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+    #acctState { margin-top: 2px; font-size: 14px; }
+    #logoutBtn { display: block; width: 100%; min-height: 46px; margin-top: 14px; border-radius: 10px; background: var(--bar-on); color: #fffaf1; font-size: 16px; font-weight: 700; }
+    #acctMore { display: block; width: 100%; min-height: 44px; margin-top: 4px; color: var(--bar-ink); font-size: 14px; font-weight: 700; }
+    @media (hover: hover) { .top-bar #acctBtn[data-kind="guest"]:hover, .top-bar #logoutBtn:hover { background-color: #594a3e; } }
+    @media (min-width: 768px) and (max-width: 900px) {
+      #settingsPanel { flex: 0 1 auto; min-width: 0; }
+      #themeSelect { flex: 0 1 auto; min-width: 60px; text-overflow: ellipsis; }
+      #acctBtn:is([data-kind="guest"], [data-kind="signin"], [data-kind="off"]) .bar-ico { display: none; }
+    }
+    @media (max-width: 420px) { .top-bar #acctBtn { gap: 4px; padding: 0 8px; font-size: 13px; } }
+    @media (max-width: 350px) { #acctBtn:is([data-kind="guest"], [data-kind="signin"], [data-kind="off"]) .bar-ico { display: none; } }
   </style>
-  <!-- 版面樣式（Tailwind 已內建，不需連網下載） -->
-  <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.inset-x-0{left:0;right:0}.bottom-0{bottom:0}.bottom-5{bottom:1.25rem}.left-0{left:0}.left-1\/2{left:50%}.top-0{top:0}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.z-\[70\]{z-index:70}.col-span-full{grid-column:1/-1}.mx-auto{margin-left:auto;margin-right:auto}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.ml-auto{margin-left:auto}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-28{height:7rem}.h-40{height:10rem}.h-44{height:11rem}.h-5{height:1.25rem}.h-full{height:100%}.max-h-\[85vh\]{max-height:85vh}.max-h-\[88vh\]{max-height:88vh}.max-h-\[92vh\]{max-height:92vh}.max-h-\[94vh\]{max-height:94vh}.min-h-0{min-height:0}.w-28{width:7rem}.w-40{width:10rem}.w-5{width:1.25rem}.w-full{width:100%}.w-max{width:-moz-max-content;width:max-content}.min-w-0{min-width:0}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-\[90vw\]{max-width:90vw}.max-w-sm{max-width:24rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.grow{flex-grow:1}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.resize{resize:both}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-4{gap:1rem}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-stone-200{--tw-border-opacity:1;border-color:rgb(231 229 228/var(--tw-border-opacity,1))}.border-stone-300{--tw-border-opacity:1;border-color:rgb(214 211 209/var(--tw-border-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-black\/55{background-color:rgba(0,0,0,.55)}.bg-black\/60{background-color:rgba(0,0,0,.6)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229/var(--tw-bg-opacity,1))}.bg-orange-700{--tw-bg-opacity:1;background-color:rgb(194 65 12/var(--tw-bg-opacity,1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244/var(--tw-bg-opacity,1))}.bg-stone-800{--tw-bg-opacity:1;background-color:rgb(41 37 36/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/85{background-color:hsla(0,0%,100%,.85)}.p-1{padding:.25rem}.p-2{padding:.5rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-8{padding-top:2rem}.pb-8,.py-8{padding-bottom:2rem}.text-center{text-align:center}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.tracking-wide{letter-spacing:.025em}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133/var(--tw-text-opacity,1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108/var(--tw-text-opacity,1))}.text-stone-600{--tw-text-opacity:1;color:rgb(87 83 78/var(--tw-text-opacity,1))}.text-stone-700{--tw-text-opacity:1;color:rgb(68 64 60/var(--tw-text-opacity,1))}.text-stone-800{--tw-text-opacity:1;color:rgb(41 37 36/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.accent-amber-500{accent-color:#f59e0b}.accent-indigo-600{accent-color:#4f46e5}.opacity-90{opacity:.9}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-2xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-\[0_4px_0_\#b45309\]{--tw-shadow:0 4px 0 #b45309;--tw-shadow-colored:0 4px 0 var(--tw-shadow-color)}.shadow-\[0_4px_0_\#b45309\],.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.outline-none{outline:2px solid transparent;outline-offset:2px}.outline{outline-style:solid}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.1)) drop-shadow(0 1px 1px rgba(0,0,0,.06))}.drop-shadow,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}.focus\:border-amber-500:focus{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.disabled\:opacity-40:disabled{opacity:.4}@media (min-width:640px){.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}.sm\:gap-2\.5{gap:.625rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}</style>
+  <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.inset-x-0{left:0;right:0}.bottom-0{bottom:0}.bottom-5{bottom:1.25rem}.left-0{left:0}.left-1\/2{left:50%}.top-0{top:0}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.z-\[70\]{z-index:70}.col-span-full{grid-column:1/-1}.mx-auto{margin-left:auto;margin-right:auto}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.ml-auto{margin-left:auto}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.block{display:block}.inline{display:inline}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-28{height:7rem}.h-40{height:10rem}.h-44{height:11rem}.h-5{height:1.25rem}.h-full{height:100%}.max-h-\[85vh\]{max-height:85vh}.max-h-\[88vh\]{max-height:88vh}.max-h-\[92vh\]{max-height:92vh}.max-h-\[94vh\]{max-height:94vh}.min-h-0{min-height:0}.w-28{width:7rem}.w-40{width:10rem}.w-5{width:1.25rem}.w-full{width:100%}.w-max{width:-moz-max-content;width:max-content}.min-w-0{min-width:0}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-\[90vw\]{max-width:90vw}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.grow{flex-grow:1}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.resize{resize:both}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-4{gap:1rem}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.whitespace-nowrap{white-space:nowrap}.break-all{word-break:break-all}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-stone-200{--tw-border-opacity:1;border-color:rgb(231 229 228/var(--tw-border-opacity,1))}.border-stone-300{--tw-border-opacity:1;border-color:rgb(214 211 209/var(--tw-border-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-black\/55{background-color:rgba(0,0,0,.55)}.bg-black\/60{background-color:rgba(0,0,0,.6)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229/var(--tw-bg-opacity,1))}.bg-orange-700{--tw-bg-opacity:1;background-color:rgb(194 65 12/var(--tw-bg-opacity,1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244/var(--tw-bg-opacity,1))}.bg-stone-800{--tw-bg-opacity:1;background-color:rgb(41 37 36/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/85{background-color:hsla(0,0%,100%,.85)}.p-1{padding:.25rem}.p-2{padding:.5rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-8{padding-top:2rem}.pb-8,.py-8{padding-bottom:2rem}.text-center{text-align:center}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.leading-relaxed{line-height:1.625}.tracking-wide{letter-spacing:.025em}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133/var(--tw-text-opacity,1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108/var(--tw-text-opacity,1))}.text-stone-600{--tw-text-opacity:1;color:rgb(87 83 78/var(--tw-text-opacity,1))}.text-stone-700{--tw-text-opacity:1;color:rgb(68 64 60/var(--tw-text-opacity,1))}.text-stone-800{--tw-text-opacity:1;color:rgb(41 37 36/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.accent-amber-500{accent-color:#f59e0b}.accent-indigo-600{accent-color:#4f46e5}.opacity-90{opacity:.9}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-2xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-\[0_4px_0_\#b45309\]{--tw-shadow:0 4px 0 #b45309;--tw-shadow-colored:0 4px 0 var(--tw-shadow-color)}.shadow-\[0_4px_0_\#b45309\],.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.outline-none{outline:2px solid transparent;outline-offset:2px}.outline{outline-style:solid}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.1)) drop-shadow(0 1px 1px rgba(0,0,0,.06))}.drop-shadow,.grayscale{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.grayscale{--tw-grayscale:grayscale(100%)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}.focus\:border-amber-500:focus{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.disabled\:opacity-40:disabled{opacity:.4}@media (min-width:640px){.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}.sm\:gap-2\.5{gap:.625rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}</style>
 </head>
 <body class="theme-retro">
   <div class="app-shell max-w-3xl mx-auto pb-8">
@@ -539,6 +602,15 @@
       <div class="flex items-center gap-1.5 ml-auto shrink-0">
         <button id="helpBtn" type="button" title="使用說明" aria-label="使用說明" class="icon-btn"><svg class="bar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.800 9.200a3.300 3.300 0 1 1 5 2.800c-1.200.700-1.800 1.300-1.800 2.600"/><circle cx="12" cy="18.200" r=".6"/></svg></button>
         <button id="soundToggleBtn" type="button" title="音效開關" aria-label="音效開關" class="icon-btn"></button>
+        <div class="acct">
+          <button id="acctBtn" type="button" class="bar-ctl" data-kind="saving" aria-expanded="false" aria-controls="acctMenu"><svg class="bar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.500h10a4 4 0 0 0 .6-7.950A6 6 0 0 0 6.100 9.700 4.500 4.500 0 0 0 7 18.500Z"/><path class="tick" d="M9.300 13.400l2 2 3.700-3.900"/></svg><span id="acctText"></span></button>
+          <div id="acctMenu" class="hidden">
+            <p id="acctName"></p>
+            <p id="acctState"></p>
+            <button id="logoutBtn" type="button">登出</button>
+            <button id="acctMore" type="button" class="open-sync">舊紀錄</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -588,6 +660,9 @@
 
       <!-- 格子網格 -->
       <div id="cellsGrid" class="relative z-10 grid gap-2 sm:gap-2.5 mx-auto"></div>
+      <div id="soldOut" class="hidden" role="status">
+        <div class="sold-card"><p id="soldOutText"></p><button id="refillBtn" type="button"></button></div>
+      </div>
     </div>
   </div>
 
@@ -598,6 +673,43 @@
     <filter id="tearSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>
     <filter id="tearShadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.8" stdDeviation="1.3" flood-color="#2e1806" flood-opacity=".5"/></filter>
   </svg>
+
+  <div id="cloudCover"><div class="cover-card">
+    <h2>驚喜抽抽樂</h2>
+    <p id="cloudText" role="status">登入後會自動存檔，換裝置也能接著用</p>
+    <div id="coverActions">
+      <button id="loginBtn" type="button" class="login-btn btn-retro"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.150-3.090-.380-4.550H24v9.020h12.940c-.580 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.480-1.450-.760-2.990-.760-4.590s.270-3.140.760-4.590l-7.980-6.190C.920 16.460 0 20.120 0 24c0 3.880.920 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>用 Google 帳號登入</button>
+      <button id="guestBtn" type="button" class="btn-retro">先不登入，直接開始</button>
+      <p class="fine">禮物、照片和紀錄只存在<b>你自己的 Google 雲端硬碟</b>，做網頁的人看不到。這個網頁也看不到你雲端硬碟裡的其他檔案。拍照時請不要拍到孩子的臉。</p>
+      <p class="fine"><a href="privacy.html">隱私說明</a></p>
+    </div>
+  </div></div>
+
+  <!-- 登入與自動備份 -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
+    <div class="relative bg-white rounded-3xl max-w-md w-full max-h-[88vh] flex flex-col p-5 shadow-2xl">
+      <button id="xSync" type="button" class="x-btn" aria-label="關閉" title="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h3 class="text-lg font-black text-stone-800">舊紀錄</h3>
+      <p id="syncLine" class="mt-2 text-sm font-bold"></p>
+      <p id="whoLine" class="text-sm text-stone-600 break-all"></p>
+      <button id="againBtn" type="button" class="login-btn btn-retro hidden mt-3 py-3 rounded-xl bg-amber-500 text-white font-black text-base">用 Google 帳號登入</button>
+      <div id="guestHelp" class="hidden mt-3 text-sm text-stone-700 leading-relaxed">
+        <p>登入後，庫存會自動備份，換手機、平板或電腦都能接著用。</p>
+<p class="mt-2">資料只存在你自己的 Google 雲端硬碟，做網頁的人看不到。</p>
+      </div>
+      <div id="backupArea" class="flex flex-col min-h-0 mt-3">
+        <p class="text-sm text-stone-600">每天會自動留一份舊的，最多 10 份。弄亂了，就退回之前的樣子。</p>
+        <div id="backupList" class="overflow-y-auto min-h-0 flex-1 mt-2"></div>
+      </div>
+      <div class="flex gap-2 mt-3">
+        <button id="backupBtn" type="button" class="btn-retro flex-1 px-3 py-2.5 rounded-xl bg-stone-100 text-stone-700 font-bold text-sm">下載備份檔</button>
+        <label class="btn-retro flex-1 text-center px-3 py-2.5 rounded-xl bg-stone-100 text-stone-700 font-bold text-sm cursor-pointer">從檔案還原<input id="restoreInput" type="file" accept=".json,application/json" class="hidden" /></label>
+      </div>
+      <div id="accountRow" class="flex gap-2 mt-2">
+        <button id="eraseBtn" type="button" class="btn-retro flex-1 px-3 py-2.5 rounded-xl bg-rose-100 text-rose-700 font-bold text-sm">刪除我的資料</button>
+      </div>
+    </div>
+  </div>
 
   <div id="noticeBar" role="status" class="hidden fixed left-1/2 -translate-x-1/2 bottom-5 z-[70] pointer-events-none w-max max-w-[90vw] px-4 py-3 rounded-2xl bg-stone-800 text-white text-sm font-bold text-center shadow-2xl"></div>
 
@@ -628,17 +740,14 @@
     <div class="relative bg-white rounded-3xl max-w-xl w-full max-h-[88vh] flex flex-col p-5 shadow-2xl">
       <button id="xStock" type="button" class="x-btn" aria-label="關閉" title="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <h3 class="text-lg font-black text-stone-800">禮物庫存</h3>
-      <p id="stockSummary" class="text-sm text-stone-600 mt-1 mb-3"></p>
+      <p id="stockSummary" class="text-sm text-stone-600 mt-1"></p>
+      <div class="mb-3"><button id="syncBtn" type="button" data-kind="saving" class="open-sync" disabled></button></div>
       <div id="stockList" class="overflow-y-auto flex-1 min-h-0"></div>
       <label class="flex items-center gap-2 mt-3 text-sm font-bold text-stone-700"><input id="autoRefillCheck" type="checkbox" class="w-5 h-5 accent-amber-500" /> 禮物拿走後，自動從庫存補上</label>
       <div class="flex flex-wrap gap-2 mt-3">
         <button id="addGiftBtn" type="button" class="btn-retro flex-1 whitespace-nowrap px-3 py-2.5 rounded-xl bg-sky-100 text-sky-800 font-bold text-sm">＋ 新增禮物</button>
         <button id="fillSampleBtn" type="button" class="btn-retro flex-1 whitespace-nowrap px-3 py-2.5 rounded-xl bg-emerald-100 text-emerald-800 font-bold text-sm">加入範例</button>
         <button id="clearStockBtn" type="button" class="btn-retro flex-1 whitespace-nowrap px-3 py-2.5 rounded-xl bg-rose-100 text-rose-700 font-bold text-sm">全部清空</button>
-      </div>
-      <div class="flex gap-2 mt-2">
-        <button id="backupBtn" type="button" class="btn-retro flex-1 px-3 py-2.5 rounded-xl bg-stone-100 text-stone-700 font-bold text-sm">備份庫存</button>
-        <label class="btn-retro flex-1 text-center px-3 py-2.5 rounded-xl bg-stone-100 text-stone-700 font-bold text-sm cursor-pointer">還原庫存<input id="restoreInput" type="file" accept=".json,application/json" class="hidden" /></label>
       </div>
       <div class="flex gap-2 mt-2">
         <button id="resetBoxBtn" type="button" class="btn-retro flex-1 px-3 py-2.5 rounded-xl bg-stone-100 text-stone-700 font-bold text-sm">打亂重放</button>
@@ -743,7 +852,7 @@
           <div><i data-art="pencil"></i><p><b>拍照就能放禮物</b>一次拍一堆，自動框出每一份。靠在一起的筆算一組。</p></div>
           <div><i data-art="car"></i><p><b>自動補貨</b>禮物拿走，格子自動封好補上新的。快沒了會提醒。</p></div>
           <div><i data-art="ticket"></i><p><b>不戳也能領</b>直接領、換禮物都能登記，庫存跟著加減，還能復原。</p></div>
-          <div><i data-art="book"></i><p><b>注音和安心設計</b>可開注音，依教育部辭典標音。禮物和照片只存在這台裝置，不會上傳。</p></div>
+          <div><i data-art="book"></i><p><b>注音和安心設計</b>可開注音，依教育部辭典標音。登入後，換裝置也能接著用，不用另外存檔。</p></div>
         </div>
 
         <h3>第一次使用</h3>
@@ -782,10 +891,12 @@
 
         <h3>小提醒</h3>
         <ul>
-          <li>請固定用同一台裝置和同一個瀏覽器，換裝置不會帶著庫存走。</li>
-          <li>清除瀏覽器資料會連庫存一起清掉。</li>
+          <li><b>有登入：</b>用同一個 Google 帳號登入，手機、平板、電腦看到的是同一份庫存。放禮物、抽獎、改庫存都會自動存檔，不用按任何按鈕。</li>
+          <li><b>沒登入：</b>可以玩，但關掉網頁後禮物不會保留，下次要重新放。</li>
+          <li>「店長專用」出現紅色驚嘆號，可能是庫存快沒了，或是還沒存好。打開「庫存」看一下就知道。</li>
+          <li>禮物、照片和紀錄只存在你自己的 Google 雲端硬碟，做網頁的人看不到。</li>
           <li>「店長專用」看得到每格的禮物，用完記得按回「開始抽」。重新打開網頁，一定是抽獎畫面。</li>
-          <li>每週到「庫存」按一次「備份庫存」。換平板或資料不見時，用「還原庫存」就能救回來。</li>
+          <li>共用的平板用完要登出：按右上角的雲朵，再按「登出」。</li>
         </ul>
         <p class="mt-5 text-xs text-stone-500">注音資料整理自中華民國教育部《國語辭典簡編本》與《重編國語辭典修訂本》，依創用 CC 姓名標示－禁止改作 3.0 臺灣授權使用。</p>
       </div>
@@ -1168,6 +1279,7 @@
       const LOW_ITEM = 2;
 
       /* items：禮物種類與庫存數量；cells：每格放哪一種（gid），gid 為空代表「再抽一次」 */
+      let lastSaved = ''; // 這一頁最後一次存的內容
       let state = {
         mode: 'play',
         theme: 'retro',
@@ -1189,6 +1301,7 @@
       const itemOf = (cell) => (cell && cell.gid ? state.items.find((it) => it.id === cell.gid) : null);
       const stockTotal = () => state.items.reduce((n, it) => n + it.qty, 0);
       const inCells = (id) => state.cells.filter((c) => c.gid === id && !c.poked).length;
+      const boardGifts = () => state.cells.filter((c) => c.gid && !c.poked).length;
       const giftsLeft = () => stockTotal() + state.cells.filter((c) => c.gid && !c.poked).length;
 
       function artKeyOf(item) {
@@ -1200,7 +1313,7 @@
       // where：'hole' 是格子的破洞裡，其餘是一般圖框
       function giftVisual(item, where) {
         if (!item) return artSvg('again');
-        if (item.image) return `<img src="${item.image}" alt="" class="${where === 'hole' ? (item.cutout ? 'cutout-img' : 'photo-img') : 'gift-photo'}" />`;
+        if (item.image) return `<img src="${photoSrc(item.image)}" data-photo="${item.image.startsWith('gd:') ? item.image : ''}" alt="" class="${where === 'hole' ? (item.cutout ? 'cutout-img' : 'photo-img') : 'gift-photo'}" />`;
         if (item.emoji) return `<span class="${where === 'hole' ? 'text-3xl sm:text-4xl' : 'gift-emoji'}">${esc(item.emoji)}</span>`;
         return artSvg(artKeyOf(item));
       }
@@ -1276,7 +1389,7 @@
         list.forEach((g) => {
           const same = g.name && state.items.find((it) => it.name === g.name);
           if (same) {
-            same.qty += g.qty;
+            same.qty = Math.min(999, same.qty + g.qty);
             if (!same.image && g.image) same.image = g.image;
             addLog('add', same, g.qty);
           } else {
@@ -1336,6 +1449,7 @@
         if (state.cells.length !== state.count) setCount(state.count);
         // 上次戳開後還沒按「收下」就關掉的格子
         state.cells.forEach((c, i) => { if (c.pending) settleCell(i); });
+        fillFromStock(); // 上次補了貨，還沒關庫存視窗就離開
       }
 
       // 禮物拿走後：有庫存就補新的；沒庫存就變成「再抽一次」；戳過的「再抽一次」保持打開
@@ -1350,17 +1464,682 @@
         return true;
       }
 
-      function saveState() {
+      /* ---------- 雲端同步：庫存存在雲端，外觀設定留在各裝置 ---------- */
+      const PREF_KEY = 'poke_lottery_prefs';
+      const DEVICE = (() => {
         try {
-          localStorage.setItem(STATE_KEY, JSON.stringify(state));
-          return true;
-        } catch (e) {
-          let works = false;
-          try { localStorage.setItem('poke_lottery_probe', '1'); localStorage.removeItem('poke_lottery_probe'); works = true; } catch (err) {}
-          if (!works && !Object.keys(state.items).some((k) => state.items[k].image)) showNotice('這個畫面不能存檔，關掉後庫存會不見。請下載檔案，用瀏覽器打開。');
-          else showNotice('這台裝置存不下了，重新整理後剛才的變更會不見。請先清空幾格照片再試一次。');
-          return false;
+          const old = localStorage.getItem('poke_lottery_device');
+          if (old) return old;
+          const id = newId();
+          localStorage.setItem('poke_lottery_device', id);
+          return id;
+        } catch (e) { return newId(); }
+      })();
+      const cloud = { ref: null, col: null, guest: false, last: null, savedAt: 0, backupDay: '', assets: null, ready: false, dirty: false, busy: false, rev: 0, fails: 0, timer: null, uploaded: new Map(), badPhotos: new Set() };
+
+      /* ---------- Google 登入：資料只存在使用者自己的 Google 雲端硬碟 ---------- */
+      const GOOGLE_CLIENT_ID = '274236699339-b0c49ptm5qkv2j2co2is88f0lel158ji.apps.googleusercontent.com';
+      const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+      const DRIVE = 'https://www.googleapis.com/drive/v3';
+      const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
+      const google_ = { token: '', exp: 0, uid: '', name: '', client: null, waiting: null };
+
+      function loadToken() {
+        try {
+          const t = JSON.parse(sessionStorage.getItem('poke_lottery_token') || 'null');
+          if (t && t.exp > Date.now() + 60000) Object.assign(google_, t);
+        } catch (e) {}
+        return !!google_.token;
+      }
+      function keepToken(token, seconds) {
+        google_.token = token;
+        google_.exp = Date.now() + seconds * 1000;
+        try { sessionStorage.setItem('poke_lottery_token', JSON.stringify({ token, exp: google_.exp })); } catch (e) {}
+      }
+      function dropToken() {
+        google_.token = '';
+        google_.exp = 0;
+        try { sessionStorage.removeItem('poke_lottery_token'); } catch (e) {}
+      }
+
+      /* 自動續登：登入過一次後，重新打開或時間快到時，自己到 Google 換一張新的通行證再回來，不用按 */
+      const KEEP_KEY = 'poke_lottery_keep';
+      const GO_KEY = 'poke_lottery_go';
+      const auto = { hint: '', failed: false, touched: 0, mode: '', going: false };
+      try { auto.hint = localStorage.getItem(KEEP_KEY) || ''; } catch (e) {}
+      const canRenew = () => !!auto.hint && !auto.failed && GOOGLE_CLIENT_ID.endsWith('.apps.googleusercontent.com');
+      function rememberMe(email) {
+        auto.hint = email;
+        auto.failed = false;
+        try { if (email) localStorage.setItem(KEEP_KEY, email); else localStorage.removeItem(KEEP_KEY); } catch (e) {}
+      }
+      function goRenew() {
+        const pass = `${newId()}${newId()}`;
+        try { sessionStorage.setItem(GO_KEY, JSON.stringify({ pass, mode: state.mode })); } catch (e) { auto.failed = true; return false; }
+        auto.going = true;
+        const q = new URLSearchParams({ client_id: GOOGLE_CLIENT_ID, redirect_uri: location.origin + location.pathname.replace(/[^/]*$/, ''), response_type: 'token', scope: SCOPE, prompt: 'none', login_hint: auto.hint, state: pass });
+        location.replace(`https://accounts.google.com/o/oauth2/v2/auth?${q}`);
+        return true;
+      }
+      // 從 Google 回來：核對暗號、收下通行證，再把網址清乾淨
+      function backFromGoogle() {
+        const h = new URLSearchParams(location.hash.slice(1));
+        if (!h.has('access_token') && !h.has('error')) return;
+        history.replaceState(null, '', location.pathname);
+        let go = null;
+        try { go = JSON.parse(sessionStorage.getItem(GO_KEY) || 'null'); sessionStorage.removeItem(GO_KEY); } catch (e) {}
+        const good = go && go.pass === h.get('state') && h.get('access_token') && (h.get('scope') || '').split(' ').includes(SCOPE);
+        if (!good) { auto.failed = true; return; }
+        keepToken(h.get('access_token'), Number(h.get('expires_in')) || 3600);
+        auto.mode = go.mode;
+      }
+      // 剩不到 10 分鐘就找空檔續登；有人在操作或視窗開著時先等一等
+      async function renewWhenQuiet() {
+        if (!canRenew() || auto.going || !cloud.ready || cloud.guest || cloud.busy || revealing || document.hidden) return;
+        if (google_.token && google_.exp - Date.now() > 600000) return;
+        if (Date.now() - auto.touched < 10000 || document.querySelector('[id$="Modal"]:not(.hidden)')) return;
+        const alive = google_.token && google_.exp > Date.now();
+        if (cloud.dirty) {
+          if (alive) return;
+          try { if (!localStorage.getItem(waitKey())) return; } catch (e) { return; }
         }
+        auto.going = true;
+        // 先確定有網路，才離開這一頁
+        try { await fetch(`${DRIVE}/about?fields=kind`, { headers: { Authorization: `Bearer ${google_.token || 'none'}` } }); } catch (e) { auto.going = false; return; }
+        if (cloud.busy || revealing || Date.now() - auto.touched < 3000) { auto.going = false; return; }
+        goRenew();
+      }
+
+      // 一定要在按按鈕的當下呼叫，瀏覽器才會讓登入視窗打開
+      function askGoogle() {
+        return new Promise((ok, no) => {
+          if (!GOOGLE_CLIENT_ID.endsWith('.apps.googleusercontent.com')) { no({ code: 'setup' }); return; }
+          const oauth = window.google && window.google.accounts && window.google.accounts.oauth2;
+          if (!oauth) { no({ code: 'network' }); return; }
+          google_.waiting = { ok, no };
+          if (!google_.client) {
+            google_.client = oauth.initTokenClient({
+              client_id: GOOGLE_CLIENT_ID,
+              scope: SCOPE,
+              callback: (r) => {
+                const w = google_.waiting;
+                if (!w) return;
+                if (r.error || !r.access_token) { w.no({ code: 'denied' }); return; }
+                if (!oauth.hasGrantedAllScopes(r, SCOPE)) { w.no({ code: 'scope' }); return; }
+                keepToken(r.access_token, Number(r.expires_in) || 3600);
+                w.ok();
+              },
+              error_callback: (e) => { if (google_.waiting) google_.waiting.no({ code: e && e.type === 'popup_failed_to_open' ? 'popup' : 'closed' }); }
+            });
+          }
+          google_.client.requestAccessToken();
+        });
+      }
+      const LOGIN_TEXT = {
+        setup: '這個網頁還沒設定好 Google 登入。',
+        network: '連不到 Google，請確認網路後再按一次。',
+        denied: '沒有完成登入。學校帳號如果不能用，請改用個人的 Google 帳號。',
+        scope: '登入時請勾選允許存放資料，不然庫存沒地方存。請再按一次。',
+        popup: '登入視窗被瀏覽器擋住了，請允許彈出視窗後再按一次。',
+        closed: '登入視窗關掉了，請再按一次。'
+      };
+
+      async function api(url, options = {}) {
+        if (!google_.token || google_.exp < Date.now()) throw { code: 'signin' };
+        let res;
+        try {
+          res = await fetch(url, { ...options, headers: { ...(options.headers || {}), Authorization: `Bearer ${google_.token}` } });
+        } catch (e) { throw { code: 'unavailable' }; }
+        if (res.ok) return res;
+        if (res.status === 401) { dropToken(); throw { code: 'signin' }; }
+        const body = await res.json().catch(() => ({}));
+        const reason = ((((body.error || {}).errors || [])[0]) || {}).reason || '';
+        if (reason === 'storageQuotaExceeded') throw { code: 'quota_exceeded' };
+        throw { code: res.status === 404 ? 'missing' : 'unavailable' };
+      }
+
+      /* 把雲端硬碟的隱藏資料夾，當成一個小資料庫使用 */
+      const drive = {
+        files: new Map(),
+        async list(name) {
+          const q = name ? `&q=${encodeURIComponent(`name='${name}'`)}` : '';
+          const out = [];
+          let page = '';
+          do {
+            const r = await (await api(`${DRIVE}/files?spaces=appDataFolder&orderBy=modifiedTime&pageSize=1000&fields=nextPageToken,files(id,name,version)${q}${page ? `&pageToken=${page}` : ''}`)).json();
+            out.push(...(r.files || []));
+            page = r.nextPageToken || '';
+          } while (page);
+          return out;
+        },
+        async refresh() {
+          drive.files = new Map((await drive.list()).map((f) => [f.name, f]));
+        },
+        // 看看另一台新增了哪些檔案；庫存主檔的版本不動，才比得出誰先存
+        async refreshOthers() {
+          const main = drive.files.get('main.json');
+          await drive.refresh();
+          if (main) drive.files.set('main.json', main); else drive.files.delete('main.json');
+        },
+        read: async (id) => (await api(`${DRIVE}/files/${id}?alt=media`)).json(),
+        async create(name, blob) {
+          const mark = `poke${newId()}`;
+          const body = new Blob([
+            `--${mark}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name, parents: ['appDataFolder'] })}\r\n--${mark}\r\nContent-Type: ${blob.type}\r\n\r\n`,
+            blob, `\r\n--${mark}--`]);
+          const f = await (await api(`${UPLOAD}?uploadType=multipart&fields=id,name,version`, { method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${mark}` }, body })).json();
+          drive.files.set(name, f);
+          return f;
+        },
+        async write(name, data) {
+          const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+          const known = drive.files.get(name);
+          if (!known) return drive.create(name, blob);
+          const f = await (await api(`${UPLOAD}/${known.id}?uploadType=media&fields=id,name,version`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: blob })).json();
+          drive.files.set(name, f);
+          return f;
+        },
+        async remove(name) {
+          const f = drive.files.get(name);
+          if (!f) return;
+          await api(`${DRIVE}/files/${f.id}`, { method: 'DELETE' }).catch((e) => { if (e.code !== 'missing') throw e; });
+          drive.files.delete(name);
+        }
+      };
+      const makeSnap = (id, data) => ({ id, exists: !!data, data: () => data || undefined, metadata: { fromCache: false, hasPendingWrites: false } });
+      const driveCol = {
+        doc: (id) => ({
+          async get() {
+            const f = drive.files.get(`${id}.json`);
+            return makeSnap(id, f ? await drive.read(f.id) : null);
+          },
+          async set(data) {
+            if (id === 'main') await checkOther();
+            await drive.write(`${id}.json`, data);
+          },
+          delete: () => drive.remove(`${id}.json`)
+        }),
+        // 只列舊備份
+        async get() {
+          await drive.refreshOthers();
+          const names = [...drive.files.keys()].filter((n) => /^bk-.+\.json$/.test(n));
+          return { docs: await Promise.all(names.map((n) => driveCol.doc(n.slice(0, -5)).get())) };
+        }
+      };
+
+      // 存檔前先看另一台有沒有存過：有的話先把那一份留成備份，不會直接蓋掉
+      async function checkOther() {
+        const latest = (await drive.list('main.json')).pop();
+        const known = drive.files.get('main.json');
+        if (!latest || (known && known.id === latest.id && known.version === latest.version)) return;
+        const theirs = await drive.read(latest.id);
+        if (theirs.by === DEVICE) { drive.files.set('main.json', latest); return; }
+        if (!(await keepBackup(backupId(), theirs, 'other'))) throw { code: google_.token ? 'unavailable' : 'signin' };
+        drive.files.set('main.json', latest);
+        showNotice('另一台也改過庫存，那一份已經留在備份裡');
+      }
+
+      // 畫面開著時，定時看看另一台有沒有更新
+      let watching = false;
+      async function watchMain() {
+        if (watching || cloud.guest || !cloud.ready || cloud.busy || cloud.dirty || document.hidden || !google_.token) return;
+        watching = true;
+        try {
+          const latest = (await drive.list('main.json')).pop();
+          const known = drive.files.get('main.json');
+          if (latest && !cloud.busy && !cloud.dirty && !(known && known.id === latest.id && known.version === latest.version)) {
+            const data = await drive.read(latest.id);
+            if (!cloud.busy && !cloud.dirty) {
+              drive.files.set('main.json', latest);
+              onCloud(makeSnap('main', data));
+            }
+          }
+        } catch (e) {
+          if (e && e.code === 'signin') setSync(canRenew() ? 'saving' : 'signin');
+        }
+        watching = false;
+      }
+
+      /* 照片：庫存裡只記編號，要顯示時才從雲端硬碟讀 */
+      const photoUrls = new Map();
+      function photoSrc(image) {
+        if (!image || !image.startsWith('gd:')) return image;
+        const got = photoUrls.get(image);
+        if (typeof got === 'string') return got;
+        if (!got && google_.token) {
+          photoUrls.set(image, api(`${DRIVE}/files/${image.slice(3)}?alt=media`).then((r) => r.blob()).then((blob) => {
+            const url = URL.createObjectURL(blob);
+            photoUrls.set(image, url);
+            document.querySelectorAll(`img[data-photo="${image}"]`).forEach((el) => { el.src = url; });
+          }).catch(() => photoUrls.delete(image)));
+        }
+        return 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E';
+      }
+      // 備份檔要能單獨使用，所以把照片一起放進去
+      async function portableState() {
+        const copy = JSON.parse(JSON.stringify(state));
+        for (const it of copy.items) {
+          if (!it.image || !it.image.startsWith('gd:')) continue;
+          try {
+            const blob = await (await api(`${DRIVE}/files/${it.image.slice(3)}?alt=media`)).blob();
+            it.image = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(new Blob([blob], { type: 'image/jpeg' })); });
+          } catch (e) { it.image = ''; }
+        }
+        return copy;
+      }
+
+      /* 還沒存上去的變更，先放在這台裝置，重新登入後接著存 */
+      const waitKey = () => `poke_lottery_wait_${google_.uid}`;
+      function holdLocal() {
+        if (!google_.uid) return;
+        const { items, cells, log, count, autoRefill } = state;
+        try { localStorage.setItem(waitKey(), JSON.stringify({ items, cells, log, count, autoRefill, savedAt: Date.now(), base: (drive.files.get('main.json') || {}).version || '' })); } catch (e) {}
+      }
+      const clearLocal = () => { try { localStorage.removeItem(waitKey()); } catch (e) {} };
+
+      const isInline = (v) => typeof v === 'string' && v.startsWith('data:');
+
+      const SYNC_TEXT = { ok: '已登入，自動備份到你的 Google 雲端硬碟', saving: '正在備份…', off: '還沒備份到雲端，會自動重試', guest: '沒有登入，關掉網頁後禮物不會保留', signin: '登入時間到了，請按下面的按鈕繼續備份' };
+      const SYNC_BTN = { ok: '已自動存好', saving: '自動存檔中…', off: '還沒存好，會自動再試', guest: '沒有登入，不會保留', signin: '登入到期，請按右上角重新登入' };
+      function setSync(kind) {
+        const el = document.getElementById('syncBtn');
+        el.dataset.kind = kind;
+        el.textContent = SYNC_BTN[kind];
+        document.body.dataset.sync = kind;
+        el.disabled = true;
+        const acct = document.getElementById('acctBtn');
+        acct.dataset.kind = kind;
+        const word = { guest: '登入', signin: '重新登入', off: '未存好' }[kind] || '';
+        document.getElementById('acctText').textContent = word;
+        acct.setAttribute('aria-label', word || '雲端帳號，已登入');
+        document.getElementById('acctName').textContent = google_.name;
+        document.getElementById('acctState').textContent = SYNC_BTN[kind];
+        const line = document.getElementById('syncLine');
+        line.dataset.kind = kind;
+        line.textContent = SYNC_TEXT[kind] + (kind === 'ok' && cloud.savedAt ? `（${timeText(cloud.savedAt)}）` : '');
+      }
+      const two = (n) => String(n).padStart(2, '0');
+      const timeText = (t) => { const d = new Date(t); return `${d.getMonth() + 1} 月 ${d.getDate()} 日 ${two(d.getHours())}:${two(d.getMinutes())}`; };
+      const dayKey = (d = new Date()) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+
+      function saveState() {
+        try { localStorage.setItem(PREF_KEY, JSON.stringify({ theme: state.theme, zhuyin: state.zhuyin, sound: state.sound })); } catch (e) {}
+        if (cloud.guest) return true;
+        if (!cloud.ready) return false;
+        cloud.dirty = true;
+        holdLocal();
+        flushCloud();
+        return true;
+      }
+
+      function dataUrlToBlob(url) {
+        const [head, body] = url.split(',');
+        const bin = atob(body);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Blob([bytes], { type: head.slice(5, head.indexOf(';')) });
+      }
+
+      // 照片先傳到檔案區，庫存裡只記位置
+      async function uploadPhotos() {
+        for (const it of [...state.items]) {
+          const src = it.image;
+          if (!isInline(src) || cloud.badPhotos.has(src)) continue;
+          if (!cloud.uploaded.has(src)) {
+            if (!cloud.assets) { cloud.badPhotos.add(src); showNotice('照片沒有傳上雲端，其他裝置會看到插圖'); continue; }
+            const send = () => cloud.assets.upload(dataUrlToBlob(src));
+            try {
+              const done = await send().catch((e) => {
+                if (e && e.code === 'unavailable') return new Promise((r) => setTimeout(r, 1500)).then(send);
+                throw e;
+              });
+              cloud.uploaded.set(src, `gd:${done.id}`);
+            } catch (e) {
+              if (e && (e.code === 'signin' || e.code === 'unavailable')) throw e;
+              cloud.badPhotos.add(src);
+              showNotice(e && e.code === 'quota_exceeded' ? '你的 Google 雲端硬碟滿了，照片沒存上去' : '有照片沒傳上雲端，其他裝置會看到插圖');
+              continue;
+            }
+          }
+          state.items.forEach((x) => { if (x.image === src) x.image = cloud.uploaded.get(src); });
+        }
+      }
+
+      // 自動備份：每天第一次有變動時，先把變動前的庫存留一份；最多留 10 份
+      async function keepBackup(id, body, kind) {
+        try {
+          await drive.refreshOthers();
+          const ref = cloud.col.doc(id);
+          if (kind === 'day' && (await ref.get()).exists) return true;
+          await ref.set({ ...body, kind, backupAt: Date.now() });
+          const all = [...drive.files.keys()].filter((x) => x.startsWith('bk-')).map((x) => x.slice(0, -5)).sort();
+          for (const old of all.slice(0, -10)) await cloud.col.doc(old).delete().catch(() => {});
+          return true;
+        } catch (e) { return false; }
+      }
+      function backupId() {
+        const d = new Date();
+        return `bk-${dayKey(d)}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}`;
+      }
+      // 全部清空或還原之前，也先留一份
+      function backupBefore(kind) {
+        if (!cloud.ready || cloud.guest || !cloud.last) return;
+        keepBackup(backupId(), cloud.last, kind);
+      }
+
+      function packState() {
+        const { count, autoRefill, items, cells, log } = state;
+        return JSON.parse(JSON.stringify({
+          count, autoRefill, cells, log,
+          items: items.map((it) => (isInline(it.image) ? { ...it, image: '' } : it)),
+          rev: ++cloud.rev, by: DEVICE, savedAt: Date.now()
+        }));
+      }
+
+      // 一次只存一筆；存的時候又有變動，就接著再存
+      async function flushCloud() {
+        if (cloud.busy || !cloud.dirty) return;
+        cloud.busy = true;
+        clearTimeout(cloud.timer);
+        setSync('saving');
+        try {
+          while (cloud.dirty) {
+            cloud.dirty = false;
+            await uploadPhotos();
+            if (cloud.last && cloud.backupDay !== dayKey()) {
+              cloud.backupDay = dayKey();
+              await keepBackup(`bk-${dayKey()}`, cloud.last, 'day');
+            }
+            const body = packState();
+            await cloud.ref.set(body);
+            cloud.last = body;
+            cloud.savedAt = body.savedAt;
+          }
+          cloud.fails = 0;
+          clearLocal();
+          setSync('ok');
+        } catch (e) {
+          cloud.dirty = true;
+          if (e && e.code === 'signin') {
+            setSync(canRenew() ? 'saving' : 'signin');
+            if (!canRenew()) showNotice('登入時間到了，請按右上角「重新登入」。變更先留在這台裝置');
+            return;
+          }
+          cloud.fails++;
+          setSync('off');
+          if (cloud.fails === 1) {
+            showNotice(e && e.code === 'quota_exceeded' ? '你的 Google 雲端硬碟滿了，這次的變更沒有存到' : '網路不穩，變更還沒存到雲端，會自動重試');
+          }
+          if (cloud.fails < 20) cloud.timer = setTimeout(flushCloud, Math.min(30000, 3000 * cloud.fails));
+        } finally {
+          cloud.busy = false;
+        }
+      }
+
+      function applyRemote(data) {
+        const next = cleanBackup({ app: 'poke-lottery', state: data }, true);
+        if (!next) return;
+        const local = new Map(state.items.map((it) => [it.id, it.image]));
+        next.items.forEach((it) => { if (!it.image && isInline(local.get(it.id))) it.image = local.get(it.id); });
+        const { theme, zhuyin, sound, ...shared } = next;
+        state = { ...state, ...shared };
+        if (![9, 12, 20, 30].includes(state.count)) state.count = 12;
+        cloud.rev = Math.max(cloud.rev, Number(data.rev) || 0);
+        cloud.last = JSON.parse(JSON.stringify(data));
+        cloud.savedAt = Number(data.savedAt) || 0;
+      }
+
+      function refreshOpenViews() {
+        if (!revealing) renderUI();
+        const open = (id) => !document.getElementById(id).classList.contains('hidden');
+        if (open('stockModal')) renderStock();
+        if (open('directModal')) renderDirect();
+        if (open('logModal')) renderLog();
+      }
+
+      function onCloud(snap) {
+        if (cloud.guest) return;
+        const { fromCache, hasPendingWrites } = snap.metadata;
+        // 只相信雲端確認過的內容
+        if (fromCache || hasPendingWrites) return;
+        const data = snap.exists ? snap.data() : null;
+        if (!cloud.ready) {
+          if (data) {
+            applyRemote(data);
+            if (state.cells.length !== state.count) setCount(state.count);
+          } else {
+            state.items = sampleItems(3);
+            reshuffle();
+          }
+          cloud.ready = true;
+          hide('cloudCover');
+          setSync('ok');
+          // 這台上次戳開沒按「收下」，或別台放著太久的格子
+          let changed = false;
+          state.cells.forEach((c, i) => {
+            if (c.pending && (c.by === DEVICE || Date.now() - (c.at || 0) > 300000)) { settleCell(i); changed = true; }
+          });
+          if (fillFromStock()) changed = true;
+          if (changed) saveState();
+          renderUI();
+          if (!data) showNotice('登入成功！放進自己的禮物後，會自動備份到你的雲端硬碟');
+          return;
+        }
+        if (!data || cloud.dirty || cloud.busy) return;
+        if (data.by === DEVICE && Number(data.rev) <= cloud.rev) return;
+        applyRemote(data);
+        refreshOpenViews();
+      }
+
+      async function startCloud() {
+        const tell = (t) => { const el = document.getElementById('cloudText'); if (el) el.textContent = t; };
+        try {
+          const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
+          if (COVER_ART[p.theme]) state.theme = p.theme;
+          state.zhuyin = !!p.zhuyin;
+          state.sound = p.sound !== false;
+        } catch (e) {}
+        const inApp = /Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent);
+        if (inApp) {
+          tell('Google 不允許在 LINE、Facebook 這類 App 裡登入。請按右上角選單，用 Safari 或 Chrome 打開這個網頁。');
+          $('loginBtn').classList.add('hidden');
+        }
+        $('guestBtn').addEventListener('click', () => {
+          if (cloud.ready) return;
+          cloud.guest = true;
+          state.items = sampleItems(3);
+          reshuffle();
+          hide('cloudCover');
+          setSync('guest');
+          renderUI();
+          showNotice('沒有登入，關掉網頁後禮物不會保留');
+        });
+        document.querySelectorAll('.login-btn').forEach((b) => b.addEventListener('click', () => signIn(b)));
+        setInterval(watchMain, 25000);
+        document.addEventListener('visibilitychange', watchMain);
+        window.addEventListener('focus', watchMain);
+        ['pointerdown', 'keydown'].forEach((n) => document.addEventListener(n, () => { auto.touched = Date.now(); }, true));
+        // 放一陣子再回來看：不用等，直接續登
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) { auto.touched = 0; renewWhenQuiet(); } });
+        setInterval(renewWhenQuiet, 5000);
+        backFromGoogle();
+        if (loadToken()) { await openMine(); return; }
+        if (inApp) return;
+        if (canRenew()) {
+          $('coverActions').classList.add('hidden');
+          tell('正在自動登入…');
+          if (goRenew()) return;
+          $('coverActions').classList.remove('hidden');
+        }
+        tell(auto.hint ? '請按一下登入，就能接著用上次的庫存' : '登入後會自動存檔，換裝置也能接著用');
+      }
+
+      async function signIn(btn) {
+        btn.disabled = true;
+        try {
+          await askGoogle();
+        } catch (e) {
+          const text = LOGIN_TEXT[e.code] || LOGIN_TEXT.network;
+          $('cloudText').textContent = text;
+          showNotice(text);
+          return;
+        } finally {
+          btn.disabled = false;
+          google_.waiting = null;
+        }
+        if (!cloud.ready || cloud.guest) { await openMine(); return; }
+        // 使用中續登：同一個帳號就接著存，換帳號就重新開始
+        const me = await whoAmI().catch(() => null);
+        if (!me) { showNotice(LOGIN_TEXT.network); return; }
+        if (me.permissionId !== google_.uid) { location.reload(); return; }
+        rememberMe(me.emailAddress || '');
+        cloud.fails = 0;
+        if (cloud.dirty) flushCloud(); else { setSync('ok'); watchMain(); }
+        hide('syncModal');
+        showNotice('登入好了，繼續自動存檔');
+      }
+      const whoAmI = async () => (await (await api(`${DRIVE}/about?fields=user(displayName,emailAddress,permissionId)`)).json()).user;
+
+      async function openMine() {
+        const tell = (t) => { $('cloudText').textContent = t; };
+        show('cloudCover');
+        $('coverActions').classList.add('hidden');
+        tell('正在打開你的庫存…');
+        try {
+          const me = await whoAmI();
+          google_.uid = me.permissionId;
+          google_.name = me.emailAddress || me.displayName || '';
+          rememberMe(me.emailAddress || '');
+          await drive.refresh();
+          cloud.col = driveCol;
+          cloud.ref = driveCol.doc('main');
+          cloud.assets = { upload: (blob) => drive.create(`photo-${newId()}`, blob) };
+          const snap = await cloud.ref.get();
+          let wait = null;
+          try { wait = JSON.parse(localStorage.getItem(waitKey()) || 'null'); } catch (e) {}
+          cloud.guest = false;
+          cloud.ready = false;
+          onCloud(snap);
+          if (auto.mode === 'edit') { state.mode = 'edit'; renderUI(); }
+          auto.mode = '';
+          if (wait) {
+            const base = (drive.files.get('main.json') || {}).version || '';
+            const mine = cleanBackup({ app: 'poke-lottery', state: wait });
+            if (mine && (wait.base === base || (snap.exists && snap.data().by === DEVICE))) {
+              const { theme, zhuyin, sound, ...shared } = mine;
+              state = { ...state, ...shared };
+              if (state.cells.length !== state.count) setCount(state.count);
+              fillFromStock();
+              saveState();
+              renderUI();
+              showNotice('上次還沒備份的變更，已經接著存好');
+            } else if (mine) {
+              if (!(await keepBackup(backupId(), { ...wait, by: DEVICE, items: wait.items.map((it) => (isInline(it.image) ? { ...it, image: '' } : it)) }, 'other'))) throw { code: google_.token ? 'unavailable' : 'signin' };
+              clearLocal();
+              showNotice('這台有一份沒存到的庫存，已經放進備份裡');
+            }
+          }
+        } catch (e) {
+          show('cloudCover');
+          $('coverActions').classList.remove('hidden');
+          tell(e && e.code === 'signin' ? '登入時間到了，請再登入一次。' : '現在讀不到你的雲端硬碟，請確認網路後再試一次。');
+        }
+      }
+
+      /* 登入與自動備份視窗 */
+      const BACKUP_TEXT = { day: '當天變動前', clear: '全部清空前', restore: '還原前', other: '另一台存的' };
+      async function openSync() {
+        hide('helpModal');
+        show('syncModal');
+        setSync(document.getElementById('syncBtn').dataset.kind);
+        const kind = $('syncBtn').dataset.kind;
+        $('guestHelp').classList.toggle('hidden', !cloud.guest);
+        $('againBtn').classList.toggle('hidden', !!google_.token && kind !== 'signin' && !cloud.guest);
+        $('whoLine').textContent = cloud.guest ? '' : google_.name;
+        $('accountRow').classList.toggle('hidden', cloud.guest);
+        if ($('whoClaude')) $('whoClaude').classList.toggle('hidden', cloud.guest);
+        $('backupArea').classList.toggle('hidden', cloud.guest);
+        if (cloud.guest || !cloud.ready) return;
+        const box = $('backupList');
+        box.innerHTML = '<p class="py-4 text-sm font-bold text-stone-500">讀取中…</p>';
+        try {
+          const docs = (await cloud.col.get()).docs.filter((d) => d.id.startsWith('bk-')).map((d) => ({ id: d.id, data: d.data() })).sort((a, b) => (b.id < a.id ? -1 : 1));
+          box.innerHTML = docs.map(({ id, data }) => {
+            const n = (data.items || []).reduce((s, it) => s + (Number(it.qty) || 0), 0) + (data.cells || []).filter((x) => x.gid && !x.poked).length;
+            return `<div class="log-row"><span class="what"><b>${esc(timeText(Number(data.savedAt) || Number(data.backupAt) || 0))}</b><small>${BACKUP_TEXT[data.kind] || ''}・${n} 份禮物</small></span><button type="button" data-back="${esc(id)}">退回</button></div>`;
+          }).join('') || '<p class="py-4 text-sm font-bold text-stone-500">還沒有舊備份。明天第一次變動庫存時，會自動留下今天的。</p>';
+        } catch (e) {
+          box.innerHTML = '<p class="py-4 text-sm font-bold text-stone-500">讀不到舊備份，請稍後再試。</p>';
+        }
+      }
+      function bindSync() {
+        const acctMenu = (open) => {
+          $('acctMenu').classList.toggle('hidden', !open);
+          $('acctBtn').setAttribute('aria-expanded', String(open));
+        };
+        $('acctBtn').addEventListener('click', () => {
+          if (revealing) return;
+          const kind = $('acctBtn').dataset.kind;
+          if (kind === 'guest' || kind === 'signin') { signIn($('acctBtn')); return; }
+          acctMenu($('acctMenu').classList.contains('hidden'));
+        });
+        $('acctMore').addEventListener('click', () => acctMenu(false));
+        document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.acct')) acctMenu(false); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') acctMenu(false); });
+        document.querySelectorAll('.open-sync').forEach((b) => b.addEventListener('click', openSync));
+        $('logoutBtn').addEventListener('click', () => {
+          if (cloud.dirty || cloud.busy) { showNotice('還有變更沒備份好，等存好再登出'); return; }
+          rememberMe('');
+          dropToken();
+          location.reload();
+        });
+        let armed = 0;
+        $('eraseBtn').addEventListener('click', async () => {
+          if (Date.now() - armed > 4000) {
+            armed = Date.now();
+            $('eraseBtn').textContent = '確定全部刪除？';
+            setTimeout(() => { $('eraseBtn').textContent = '刪除我的資料'; }, 4000);
+            return;
+          }
+          armed = 0;
+          if (cloud.busy) { showNotice('正在備份，請等一下再刪除'); return; }
+          clearTimeout(cloud.timer);
+          cloud.busy = true;
+          try {
+            for (const f of await drive.list()) await api(`${DRIVE}/files/${f.id}`, { method: 'DELETE' });
+            clearLocal();
+            rememberMe('');
+            dropToken();
+            location.reload();
+          } catch (e) {
+            cloud.busy = false;
+            showNotice(e && e.code === 'signin' ? '登入時間到了，請先登入再刪除' : '沒有全部刪掉，請再試一次');
+          }
+        });
+        $('xSync').addEventListener('click', () => hide('syncModal'));
+        $('backupList').addEventListener('click', async (e) => {
+          const btn = e.target.closest('[data-back]');
+          if (!btn) return;
+          if (!btn.dataset.armed) {
+            btn.dataset.armed = '1';
+            btn.textContent = '確定？';
+            setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = '退回'; } }, 4000);
+            return;
+          }
+          const snap = await cloud.col.doc(btn.dataset.back).get().catch(() => null);
+          const next = snap && snap.exists ? cleanBackup({ app: 'poke-lottery', state: snap.data() }) : null;
+          if (!next) { showNotice('這份備份讀不到，庫存沒有變動'); return; }
+          backupBefore('restore');
+          const { theme, zhuyin, sound, ...shared } = next;
+          state = { ...state, ...shared };
+          if (![9, 12, 20, 30].includes(state.count)) state.count = 12;
+          if (state.cells.length !== state.count) setCount(state.count);
+          fillFromStock();
+          saveState();
+          refreshOpenViews();
+          hide('syncModal');
+          showNotice(`退回好了，共 ${giftsLeft()} 份禮物`);
+        });
       }
 
       let noticeTimer = null;
@@ -1402,7 +2181,7 @@
           const Ctx = window.AudioContext || window.webkitAudioContext;
           if (Ctx) audioCtx = new Ctx();
         }
-        if (audioCtx && audioCtx.state === 'suspended') {
+        if (audioCtx && audioCtx.state !== 'running') {
           audioCtx.resume().catch(() => {});
         }
         return audioCtx;
@@ -1612,13 +2391,26 @@
             el.classList.add('is-editing');
             el.innerHTML = `<span class="edit-num">${idx + 1}</span><span class="edit-pic">${cell.poked ? '' : giftVisual(item)}</span><span class="edit-name">${cell.poked ? '空的' : esc(item ? item.name || '未命名' : '再抽一次')}</span>`;
           } else if (cell.poked) {
-            el.innerHTML = tornCellHtml(idx, giftVisual(item, 'hole'), coverHtml(idx));
+            // 「再抽一次」看過之後就留空洞，免得看起來像還能按
+            el.innerHTML = tornCellHtml(idx, item || cell.pending ? giftVisual(item, 'hole') : '', coverHtml(idx));
           } else {
             el.innerHTML = coverHtml(idx);
           }
           el.addEventListener('click', (ev) => onCellClick(idx, ev));
           grid.appendChild(el);
         });
+
+        // 禮物都抽完：格子變淡，直接在盒子上說明並帶店長去補貨
+        const soldOut = !editing && !revealing && !boardGifts();
+        $('soldOut').classList.toggle('hidden', !soldOut);
+        document.body.classList.toggle('is-soldout', soldOut);
+        if (soldOut) {
+          grid.querySelectorAll('.poke-cell').forEach((el) => { el.disabled = true; });
+          Object.assign($('soldOut').style, { left: `${grid.offsetLeft}px`, top: `${grid.offsetTop}px`, width: `${grid.offsetWidth}px`, height: `${grid.offsetHeight}px` });
+          // 庫存還有，只是這一盒的格子都抽完了（例如關掉自動補貨）
+          $('soldOutText').innerHTML = renderZhuyinHtml(left ? '這盒抽完了' : '禮物抽完了');
+          $('refillBtn').innerHTML = renderZhuyinHtml(left ? '換一盒新的' : '店長補貨');
+        }
       }
 
       function onCellClick(idx, ev) {
@@ -1630,17 +2422,15 @@
           return;
         }
         // 前一個禮物還沒揭曉完，先不接受下一戳
-        if (cell.poked || revealing) return;
-        if (giftsLeft() === 0) {
-          playClickSound();
-          showNotice('禮物抽完了，請店長補貨');
-          return;
-        }
+        if (revealing || !boardGifts()) return;
+        if (cell.poked) { showNotice('這格抽過了，換一格戳戳看'); return; }
         revealing = true;
         revealIdx = idx;
         playPokeSound();
         cell.poked = true;
         cell.pending = true;
+        cell.by = DEVICE;
+        cell.at = Date.now();
         if (itemOf(cell)) addLog('poke', itemOf(cell), 1);
         saveState();
         renderUI();
@@ -1733,7 +2523,7 @@
         if (!btn) return;
         const it = state.items.find((x) => x.id === btn.closest('.stock-row').dataset.id);
         if (btn.dataset.act === 'edit') { openGiftEditor(it); return; }
-        const next = Math.max(0, it.qty + (btn.dataset.act === 'plus' ? 1 : -1));
+        const next = Math.max(0, Math.min(999, it.qty + (btn.dataset.act === 'plus' ? 1 : -1)));
         if (next === it.qty) return;
         addLog('adjust', it, next - it.qty);
         it.qty = next;
@@ -1761,6 +2551,7 @@
         }
         clearArmed = 0;
         btn.textContent = '全部清空';
+        backupBefore('clear');
         state.items = [];
         addLog('clear', null, 0);
         state.cells = state.cells.map(() => ({ gid: '', poked: false, pending: false, n: 0 }));
@@ -2248,9 +3039,9 @@
         Object.entries(cart.take).forEach(([gid, n]) => {
           let got = 0;
           while (got < n && takeOne(gid)) got++;
-          if (got) { find(gid).sample = false; addLog('take', find(gid), got); }
+          if (got && find(gid)) { find(gid).sample = false; addLog('take', find(gid), got); }
         });
-        Object.entries(cart.back).forEach(([gid, n]) => { find(gid).qty += n; find(gid).sample = false; addLog('back', find(gid), n); });
+        Object.entries(cart.back).forEach(([gid, n]) => { if (!find(gid)) return; find(gid).qty += n; find(gid).sample = false; addLog('back', find(gid), n); });
         fillFromStock();
         const ok = saveState();
         renderUI();
@@ -2264,7 +3055,7 @@
       $('backupBtn').addEventListener('click', async () => {
         const d = new Date();
         const name = `抽抽樂備份-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.json`;
-        const file = new File([JSON.stringify({ app: 'poke-lottery', version: 2, state })], name, { type: 'application/json' });
+        const file = new File([JSON.stringify({ app: 'poke-lottery', version: 2, state: await portableState() })], name, { type: 'application/json' });
         // 手機和平板：打開分享選單，可以存到「檔案」或傳給自己
         if (navigator.maxTouchPoints > 1 && navigator.canShare && navigator.canShare({ files: [file] })) {
           try {
@@ -2285,7 +3076,7 @@
         showNotice('備份檔已送出下載。如果找不到檔案，請改用 Safari 或 Chrome 打開這個網頁再備份');
       });
       // 只收格式正確的內容，避免壞掉的檔案弄亂庫存
-      function cleanBackup(raw) {
+      function cleanBackup(raw, live = false) {
         const s = raw && raw.app === 'poke-lottery' && raw.state;
         if (!s || !Array.isArray(s.items) || !Array.isArray(s.cells)) return null;
         const text = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
@@ -2294,12 +3085,12 @@
         const items = s.items.filter((it) => it && id(it.id)).map((it) => ({
           id: it.id, name: text(it.name, 60), art: Object.hasOwn(GIFT_ART, it.art) ? it.art : '', emoji: text(it.emoji, 8),
           zy: Object.fromEntries(Object.entries(it.zy || {}).filter(([i, z]) => /^\d{1,2}$/.test(i) && /^[ㄅ-ㄩ]{1,3}[ˊˇˋ˙]?$/.test(z))),
-          image: /^data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+$/.test(it.image) ? it.image : '', cutout: !!it.cutout, qty: num(it.qty, 999), sample: !!it.sample
+          image: /^(data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+|gd:[A-Za-z0-9_-]{8,120})$/.test(it.image) ? it.image : '', cutout: !!it.cutout, qty: num(it.qty, 999), sample: !!it.sample
         }));
         const known = new Set(items.map((it) => it.id));
         return {
           theme: s.theme, count: s.count, zhuyin: !!s.zhuyin, sound: s.sound !== false, autoRefill: s.autoRefill !== false, items,
-          cells: s.cells.slice(0, 30).map((x) => ({ gid: known.has(x.gid) ? x.gid : '', poked: !!x.poked, pending: false, fixed: !!x.fixed, n: num(x.n, 1e6) })),
+          cells: s.cells.slice(0, 30).map((x) => ({ gid: known.has(x.gid) ? x.gid : '', poked: !!x.poked, pending: live && !!x.pending, by: id(x.by), at: num(x.at, 8e15), fixed: !!x.fixed, n: num(x.n, 1e6) })),
           log: (Array.isArray(s.log) ? s.log : []).slice(0, 300).filter((g) => g && LOG_TEXT[g.kind] && id(g.id)).map((g) => ({ id: g.id, t: num(g.t, 8e15), kind: g.kind, gid: id(g.gid), name: text(g.name, 60), qty: Math.max(-999, Math.min(999, Math.round(Number(g.qty)) || 0)), note: text(g.note, 40) }))
         };
       }
@@ -2310,6 +3101,7 @@
         let next = null;
         try { next = cleanBackup(JSON.parse(await file.text())); } catch (err) {}
         if (!next) { showNotice('這不是抽抽樂的備份檔，庫存沒有變動'); return; }
+        backupBefore('restore');
         state = { ...state, ...next };
         if (!COVER_ART[state.theme]) state.theme = 'retro';
         if (![9, 12, 20, 30].includes(state.count)) state.count = 12;
@@ -2334,6 +3126,14 @@
       }
       const setMode = (mode) => { if (revealing) return; playClickSound(); state.mode = mode; saveState(); renderUI(); };
       $('modePlayBtn').addEventListener('click', () => setMode('play'));
+      $('refillBtn').addEventListener('click', () => {
+        if (revealing) return;
+        if (!stockTotal()) { setMode('edit'); openStock(); return; }
+        playClickSound();
+        reshuffle();
+        saveState();
+        renderUI();
+      });
       // 店長專用：進入放禮物畫面，同時打開下拉選單；點選項或點別處就收起來
       const toggleTools = (open) => {
         $('editToolsRow').classList.toggle('open', open);
@@ -2354,6 +3154,7 @@
         if (revealing) return;
         playClickSound();
         setCount(Number(btn.dataset.count));
+        fillFromStock();
         saveState();
         renderUI();
       }));
@@ -2381,21 +3182,36 @@
         closeRevealModal();
         hide('pickModal');
         hide('giftModal');
-        ['directModal', 'logModal', 'helpModal'].forEach(hide);
+        ['directModal', 'logModal', 'helpModal', 'syncModal'].forEach(hide);
       });
 
+      // iPad 的 Safari 有網址列和分頁列時，用真正看得到的高度排版，最下面一排才不會被切掉
+      function fitHeight() {
+        const view = window.visualViewport;
+        if (view && view.scale > 1.01) return;
+        const typing = document.activeElement;
+        if (typing && typing.matches('input[type="text"], input[type="number"], textarea')) return;
+        const h = Math.round(Math.min(window.innerHeight, view ? view.height : Infinity));
+        if (h > 200) document.documentElement.style.setProperty('--app-h', `${h}px`);
+      }
+      fitHeight();
       let resizeTimer = null;
-      window.addEventListener('resize', () => {
+      const refit = () => {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => { if (!revealing) renderUI(); }, 120);
-      });
+        resizeTimer = setTimeout(() => { fitHeight(); if (!revealing) renderUI(); }, 120);
+      };
+      window.addEventListener('resize', refit);
+      document.addEventListener('focusout', (e) => { if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) refit(); });
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', refit);
 
       // 點任何地方，提示就收起來
       document.addEventListener('pointerdown', () => $('noticeBar').classList.add('hidden'), true);
 
-      loadState();
-      saveState();
+      state.items = sampleItems(3);
+      reshuffle();
+      bindSync();
       renderUI();
+      startCloud();
     })();
   </script>
 </body>
