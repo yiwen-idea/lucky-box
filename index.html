@@ -13,24 +13,18 @@
     :root { color-scheme: light; }
     #syncBtn { font-size: 14px; font-weight: 700; color: #57534e; }
     #syncBtn[data-kind="ok"] { color: #166534; }
-    #syncBtn[data-kind="off"], #syncBtn[data-kind="signin"] { color: #b91c1c; }
-    #syncBtn:not(:disabled) { min-height: 44px; padding: 0 16px; margin-top: 6px; border-radius: 12px; background: #dc2626; color: #fff; }
     #accountBtn { min-height: 44px; font-size: 14px; font-weight: 700; color: #57534e; text-decoration: underline; }
     #stockBtn { position: relative; }
     body:is([data-sync="off"], [data-sync="signin"]) :is(#modeEditBtn, #stockBtn)::after { content: "!"; position: absolute; top: -5px; right: -5px; width: 18px; height: 18px; border-radius: 50%; background: #dc2626; color: #fff; font-size: 12px; font-weight: 900; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #fff; }
     #syncLine { color: #8a4b00; }
     #syncLine[data-kind="ok"] { color: #166534; }
     #syncLine[data-kind="off"] { color: #a51d1d; }
-    #cloudCover.hidden, #loginBtn.hidden { display: none; } .cover-card { width: 100%; max-width: 420px; text-align: center; }
-    .cover-card h2 { margin: 0 0 10px; font-family: "Huninn", "Noto Sans TC", sans-serif; font-size: 40px; line-height: 1.2; color: #b5352a; }
-    #cloudCover #cloudText { margin: 0 auto; }
-    #coverActions { margin-top: 24px; }
-    #loginBtn, #guestBtn { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 54px; border-radius: 14px; font-size: 18px; font-weight: 700; }
-    #loginBtn { background: #fff; color: #1f1f1f; border: 1.5px solid #747775; }
-    #loginBtn svg { width: 22px; height: 22px; }
-    #loginBtn.hidden { display: none; } #guestBtn { margin-top: 10px; background: transparent; color: #7c2d12; text-decoration: underline; }
-    #cloudCover .fine { margin: 16px auto 0; font-size: 14px; font-weight: 400; color: #5b4636; }
-    #cloudCover .fine a { color: #075985; text-decoration: underline; }
+    
+    #cloudCover.hidden { display: none; }
+    .is-loading #boardSubtitle + div { visibility: hidden; }
+    .is-loading #soldOut { display: none; }
+    @media (prefers-reduced-motion: no-preference) { .is-loading #acctBtn .bar-ico { animation: breathe 1.2s ease-in-out infinite; } }
+    @keyframes breathe { 50% { opacity: 0.35; } }
     #cloudCover { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 24px; background: #fff3d6; }
     #cloudCover p { max-width: 22em; text-align: center; font-size: 20px; font-weight: 700; line-height: 1.6; color: #7c2d12; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -491,6 +485,10 @@
     #soldOutText { font-size: 28px; font-weight: 900; color: #3f3027; white-space: nowrap; }
     #refillBtn { min-height: 48px; margin-top: 14px; padding: 0 26px; border-radius: 12px; background: var(--bar-on); color: #fffaf1; font-size: 17px; font-weight: 700; white-space: nowrap; }
     @media (max-width: 420px) { .sold-card { padding: 18px 20px; } #soldOutText { font-size: 23px; } }
+
+    /* 沒登入、沒存好：框起來，前面加驚嘆號 */
+    #syncBtn:is([data-kind="guest"], [data-kind="off"], [data-kind="signin"]) { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 0; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; border: 1.5px solid #c9654b; background: #fdeee6; color: #8f3420; text-align: left; font-size: 15px; }
+    #syncBtn:is([data-kind="guest"], [data-kind="off"], [data-kind="signin"])::before { content: '!'; flex: none; width: 24px; height: 24px; border-radius: 50%; background: #a4452f; color: #fff; font-size: 16px; font-weight: 900; line-height: 24px; text-align: center; }
     .tear-cover { position: absolute; inset: 0; }
     .tear-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
     .paper-scrap {
@@ -674,17 +672,6 @@
     <filter id="tearSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>
     <filter id="tearShadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.8" stdDeviation="1.3" flood-color="#2e1806" flood-opacity=".5"/></filter>
   </svg>
-
-  <div id="cloudCover"><div class="cover-card">
-    <h2>驚喜抽抽樂</h2>
-    <p id="cloudText" role="status">正在打開…</p>
-    <div id="coverActions" class="hidden">
-      <button id="loginBtn" type="button" class="login-btn btn-retro"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.150-3.090-.380-4.550H24v9.020h12.940c-.580 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.480-1.450-.760-2.990-.760-4.590s.270-3.140.760-4.590l-7.980-6.190C.920 16.460 0 20.120 0 24c0 3.880.920 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>用 Google 帳號登入</button>
-      <button id="guestBtn" type="button" class="btn-retro">先不登入，直接開始</button>
-      <p class="fine">禮物、照片和紀錄只存在<b>你自己的 Google 雲端硬碟</b>，做網頁的人看不到。這個網頁也看不到你雲端硬碟裡的其他檔案。拍照時請不要拍到孩子的臉。</p>
-      <p class="fine"><a href="privacy.html">隱私說明</a></p>
-    </div>
-  </div></div>
 
   <!-- 登入與自動備份 -->
   <div id="syncModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
@@ -1753,6 +1740,12 @@
       const isInline = (v) => typeof v === 'string' && v.startsWith('data:');
 
       const SYNC_TEXT = { ok: '已登入，自動存到你的 Google 雲端硬碟', saving: '正在存檔…', off: '還沒存好，會自動再試', guest: '沒有登入，關掉網頁後禮物不會保留', signin: '登入時間到了，請按下面的按鈕繼續存檔' };
+      // 讀庫存的時候：盒子先照常顯示，只是不能戳，也先不寫還有幾份
+      function setLoading(on) {
+        cloud.loading = on;
+        document.documentElement.classList.toggle('is-loading', on);
+        if (on) setSync('saving');
+      }
       const SYNC_BTN = { ok: '已自動存好', saving: '自動存檔中…', off: '還沒存好，會自動再試', guest: '沒有登入，關掉後不會保留', signin: '登入到期，請按右上角重新登入' };
       function setSync(kind) {
         const el = document.getElementById('syncBtn');
@@ -1776,7 +1769,7 @@
       const dayKey = (d = new Date()) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
 
       function saveState() {
-        try { localStorage.setItem(PREF_KEY, JSON.stringify({ theme: state.theme, zhuyin: state.zhuyin, sound: state.sound })); } catch (e) {}
+        try { localStorage.setItem(PREF_KEY, JSON.stringify({ theme: state.theme, zhuyin: state.zhuyin, sound: state.sound, count: cloud.guest ? undefined : state.count })); } catch (e) {}
         if (cloud.guest) return true;
         if (!cloud.ready) return false;
         cloud.dirty = true;
@@ -1925,7 +1918,7 @@
             sampleBox();
           }
           cloud.ready = true;
-          hide('cloudCover');
+          setLoading(false);
           setSync('ok');
           // 這台上次戳開沒按「收下」，或別台放著太久的格子
           let changed = false;
@@ -1945,18 +1938,19 @@
       }
 
       async function startCloud() {
-        const tell = (t) => { const el = document.getElementById('cloudText'); if (el) el.textContent = t; };
         try {
           const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
           if (COVER_ART[p.theme]) state.theme = p.theme;
           state.zhuyin = !!p.zhuyin;
           state.sound = p.sound !== false;
+          if ([9, 12, 20, 30].includes(p.count)) state.count = p.count;
+          sampleBox();
+          renderUI();
         } catch (e) {}
         const inApp = /Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent);
         if (inApp) {
           google_.inApp = true;
         }
-        $('guestBtn').addEventListener('click', enterGuest);
         document.querySelectorAll('.login-btn').forEach((b) => b.addEventListener('click', () => signIn(b)));
         setInterval(watchMain, 25000);
         document.addEventListener('visibilitychange', watchMain);
@@ -1969,15 +1963,11 @@
         if (loadToken()) { await openMine(); return; }
         if (inApp) { enterGuest(); return; }
         if (canRenew()) {
-          $('coverActions').classList.add('hidden');
-          tell('正在自動登入…');
+          setLoading(true);
           if (goRenew()) return;
-          $('coverActions').classList.remove('hidden');
         }
-        // 沒登入過就直接開始玩，想登入再按右上角；登入過但要重新確認身分，才停在登入畫面
-        if (!auto.hint) { enterGuest(); return; }
-        $('coverActions').classList.remove('hidden');
-        tell('請按一下登入，就能接著用上次的庫存');
+        enterGuest();
+        if (auto.hint) showNotice('請按右上角的「登入」，就能接著用上次的庫存');
       }
 
       // 重新整理後要說的一句話
@@ -1986,8 +1976,9 @@
       function enterGuest() {
         if (cloud.ready) return;
         cloud.guest = true;
+        state.count = 12;
         sampleBox();
-        hide('cloudCover');
+        setLoading(false);
         setSync('guest');
         renderUI();
         try {
@@ -2010,7 +2001,6 @@
           await askGoogle();
         } catch (e) {
           const text = LOGIN_TEXT[e.code] || LOGIN_TEXT.network;
-          $('cloudText').textContent = text;
           showNotice(text);
           return;
         } finally {
@@ -2031,10 +2021,7 @@
       const whoAmI = async () => (await (await api(`${DRIVE}/about?fields=user(displayName,emailAddress,permissionId)`)).json()).user;
 
       async function openMine() {
-        const tell = (t) => { $('cloudText').textContent = t; };
-        show('cloudCover');
-        $('coverActions').classList.add('hidden');
-        tell('正在打開你的庫存…');
+        setLoading(true);
         try {
           const me = await whoAmI();
           google_.uid = me.permissionId;
@@ -2086,9 +2073,10 @@
             }
           }
         } catch (e) {
-          show('cloudCover');
-          $('coverActions').classList.remove('hidden');
-          tell(e && e.code === 'signin' ? '登入時間到了，請再登入一次。' : '現在讀不到你的雲端硬碟，請確認網路後再試一次。');
+          // 讀不到就回到沒登入的樣子；登入前放好的禮物還在
+          cloud.ready = false;
+          if (cloud.guest) { setLoading(false); setSync('guest'); renderUI(); } else enterGuest();
+          showNotice(e && e.code === 'signin' ? '登入時間到了，請按右上角再登入一次' : '現在讀不到你的雲端硬碟，請確認網路後，按右上角再登入');
         }
       }
 
@@ -2119,6 +2107,13 @@
         }
       }
       function bindSync() {
+        // 讀庫存的一兩秒，盒子照樣看得到，只是先不能戳
+        document.addEventListener('click', (e) => {
+          if (!cloud.loading || !e.target.closest('.lottery-box, .mgr, .bar-seg, .acct')) return;
+          e.stopPropagation();
+          e.preventDefault();
+          showNotice('正在讀你的庫存，等一下就好');
+        }, true);
         const acctMenu = (open) => {
           $('acctMenu').classList.toggle('hidden', !open);
           $('acctBtn').setAttribute('aria-expanded', String(open));
