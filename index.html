@@ -861,8 +861,8 @@
 
         <h3>開始抽獎</h3>
         <ul>
-          <li>孩子點一格，看到禮物後按「收下禮物」，那一格會自動補上新的。</li>
-          <li>抽到「再抽一次」時按鈕會閃，請他再選一格。庫存用完後，補上的格子才會變成「再抽一次」。</li>
+          <li>孩子點一格，看到禮物後按「收下禮物」，那一格會自動補上新的。庫存用完後，抽過的格子就空著。</li>
+          <li>抽到「再抽一次」時按鈕會閃，請他再選一格。禮物不夠放滿每一格時，沒放到的格子才是「再抽一次」。</li>
           <li>禮物全部抽完，格子會變淡，中間出現「店長補貨」，按下去就能補。</li>
         </ul>
 
@@ -1362,7 +1362,8 @@
 
       // 庫存有貨時，把「再抽一次」和破洞換成禮物；關掉自動補貨時，破洞留著
       function fillFromStock() {
-        const slots = state.cells.map((_, i) => i).filter((i) => { const x = state.cells[i]; return x.poked ? state.autoRefill : !x.gid && !x.fixed; }).sort(() => Math.random() - 0.5);
+        const slots = state.cells.map((_, i) => i).filter((i) => { const x = state.cells[i]; return x.poked ? state.autoRefill : !x.gid && !x.fixed; }).sort(() => Math.random() - 0.5)
+          .sort((a, b) => state.cells[b].poked - state.cells[a].poked); // 空的格子先補
         const done = slots.slice(0, stockTotal());
         done.forEach((i) => sealCell(i, drawFromStock()));
         done.forEach(swapWithRandom);
@@ -1459,14 +1460,12 @@
         fillFromStock(); // 上次補了貨，還沒關庫存視窗就離開
       }
 
-      // 禮物拿走後：有庫存就補新的；沒庫存就變成「再抽一次」；戳過的「再抽一次」保持打開
+      // 禮物拿走後：有庫存就補新的；沒庫存就空著。「再抽一次」只給一開始就沒放到禮物的格子
       function settleCell(i) {
         const c = state.cells[i];
         c.pending = false;
-        if (!state.autoRefill) return false;
-        if (stockTotal() > 0) sealCell(i, drawFromStock());
-        else if (c.gid && giftsLeft() > 0) sealCell(i, '');
-        else return false;
+        if (!state.autoRefill || !stockTotal()) return false;
+        sealCell(i, drawFromStock());
         swapWithRandom(i);
         return true;
       }
@@ -2441,8 +2440,8 @@
             el.classList.add('is-editing');
             el.innerHTML = `<span class="edit-num">${idx + 1}</span><span class="edit-pic">${cell.poked ? '' : giftVisual(item)}</span><span class="edit-name">${cell.poked ? '空的' : esc(item ? item.name || '未命名' : '再抽一次')}</span>`;
           } else if (cell.poked) {
-            // 「再抽一次」看過之後就留空洞，免得看起來像還能按
-            el.innerHTML = tornCellHtml(idx, item || cell.pending ? giftVisual(item, 'hole') : '', coverHtml(idx));
+            // 揭曉時才看得到裡面，拿走以後就是空洞
+            el.innerHTML = tornCellHtml(idx, cell.pending ? giftVisual(item, 'hole') : '', coverHtml(idx));
           } else {
             el.innerHTML = coverHtml(idx);
           }
@@ -3077,8 +3076,7 @@
         if (it.qty > 0) { it.qty--; return true; }
         const i = state.cells.findIndex((c) => c.gid === gid && !c.poked);
         if (i < 0) return false;
-        sealCell(i, drawFromStock());
-        swapWithRandom(i);
+        if (stockTotal()) { sealCell(i, drawFromStock()); swapWithRandom(i); } else Object.assign(state.cells[i], { gid: '', poked: true, pending: false, fixed: false });
         return true;
       }
 
