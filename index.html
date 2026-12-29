@@ -463,9 +463,9 @@
     @media (max-width: 350px) { .top-bar .seg-item { padding: 0 8px !important; font-size: 13px !important; } .top-bar #settingsPanel .count-btn { min-width: 25px; padding: 0 3px !important; } }
 
     /* 店長用的視窗跟著同一套顏色；抽中禮物的視窗維持熱鬧 */
-    :is(#stockModal, #directModal, #logModal, #helpModal, #syncModal) .btn-retro.bg-amber-500 { background-color: var(--bar-on); color: #fffaf1; box-shadow: none; }
-    #stockModal :is(.bg-sky-100, .bg-emerald-100, .bg-stone-100), #syncModal .bg-stone-100 { background-color: var(--bar-tint); color: var(--bar-ink); }
-    #stockModal .bg-rose-100, #syncModal .bg-rose-100 { background-color: transparent; color: var(--bar-warn); box-shadow: inset 0 0 0 1px var(--bar-line); }
+    :is(#stockModal, #directModal, #logModal, #helpModal, #syncModal, #giftModal, #scanModal) .btn-retro.bg-amber-500 { background-color: var(--bar-on); color: #fffaf1; box-shadow: none; }
+    :is(#stockModal, #giftModal, #scanModal) :is(.bg-sky-100, .bg-emerald-100, .bg-stone-100), #syncModal .bg-stone-100 { background-color: var(--bar-tint); color: var(--bar-ink); }
+    :is(#stockModal, #giftModal, #scanModal) .bg-rose-100, #syncModal .bg-rose-100 { background-color: transparent; color: var(--bar-warn); box-shadow: inset 0 0 0 1px var(--bar-line); }
     #autoRefillCheck { accent-color: var(--bar-on); }
     /* 使用說明：唯一另外上色的按鈕，讓第一次用的人找得到 */
     #helpBtn .bar-ico { width: 32px; height: 32px; padding: 4px; border-radius: 50%; background: #2f6f68; color: #fffaf1; stroke-width: 2.4; }
@@ -489,6 +489,13 @@
     /* 沒登入、沒存好：框起來，前面加驚嘆號 */
     #syncBtn:is([data-kind="guest"], [data-kind="off"], [data-kind="signin"]) { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 0; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; border: 1.5px solid #c9654b; background: #fdeee6; color: #8f3420; text-align: left; font-size: 15px; }
     #syncBtn:is([data-kind="guest"], [data-kind="off"], [data-kind="signin"])::before { content: '!'; flex: none; width: 24px; height: 24px; border-radius: 50%; background: #a4452f; color: #fff; font-size: 16px; font-weight: 900; line-height: 24px; text-align: center; }
+
+    /* 說明往下捲時，文字不會跑到關閉鈕後面 */
+    .help-body { margin-top: 62px; padding-top: 0; }
+
+    /* 換格子裡的禮物 */
+    #pickGrid h4 { grid-column: 1 / -1; margin: 10px 0 0; font-size: 14px; font-weight: 700; color: #6f6256; }
+    .pick-plus { width: 100%; height: 100%; padding: 12px; fill: none; stroke: var(--bar-on); stroke-width: 2; stroke-linecap: round; }
     .tear-cover { position: absolute; inset: 0; }
     .tear-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
     .paper-scrap {
@@ -683,7 +690,7 @@
       <button id="againBtn" type="button" class="login-btn btn-retro hidden mt-3 py-3 rounded-xl bg-amber-500 text-white font-black text-base">用 Google 帳號登入</button>
       <div id="guestHelp" class="hidden mt-3 text-sm text-stone-700 leading-relaxed">
         <p>登入後會自動存檔，換手機、平板或電腦都能接著用。</p>
-<p class="mt-2">資料只存在你自己的 Google 雲端硬碟，做網頁的人看不到。</p>
+<p class="mt-2">資料只存在你自己的 Google 雲端硬碟。</p>
       </div>
       <div id="backupArea" class="flex flex-col min-h-0 mt-3">
         <p class="text-sm text-stone-600">每天會自動留一份，最多 10 份。弄亂了，選一份按「恢復」，就會變回那時候的庫存。</p>
@@ -754,7 +761,7 @@
         <div id="giftPreview" class="w-28 h-28 shrink-0 rounded-2xl bg-amber-50 border-2 border-amber-200 flex items-center justify-center overflow-hidden"></div>
         <div class="flex-1 min-w-0">
           <label class="block text-xs font-bold text-stone-500">名稱<input id="giftName" type="text" placeholder="例如：鉛筆 5 支" class="w-full mt-1 px-3 py-2 rounded-xl border border-stone-300 text-base font-bold text-stone-800 outline-none focus:border-amber-500" /></label>
-          <label class="block text-xs font-bold text-stone-500 mt-2">庫存幾份<input id="giftQty" type="number" min="0" max="999" inputmode="numeric" class="w-full mt-1 px-3 py-2 rounded-xl border border-stone-300 text-base font-bold text-stone-800 outline-none focus:border-amber-500" /></label>
+          <label class="block text-xs font-bold text-stone-500 mt-2"><span id="giftQtyLabel">庫存幾份</span><input id="giftQty" type="number" min="0" max="999" inputmode="numeric" class="w-full mt-1 px-3 py-2 rounded-xl border border-stone-300 text-base font-bold text-stone-800 outline-none focus:border-amber-500" /></label>
         </div>
       </div>
       <div id="zyBox" class="mt-3">
@@ -874,7 +881,7 @@
           <li>按「店長專用」，再按「庫存」，用 ＋ － 改數量；點禮物可以改名稱、照片或插圖。</li>
           <li>再拍一次照片，填一樣的名稱，數量會直接加上去。</li>
           <li>禮物名稱的注音會自動標。破音字標錯時，編輯禮物，點那個字就能換讀音。</li>
-          <li>想指定某一格放什麼，按「店長專用」後直接點那一格。指定過的不會被自動換掉。</li>
+          <li>想指定某一格放什麼，按「店長專用」後直接點那一格，可以選庫存、現成的禮物，或放新的。指定過的不會被自動換掉。</li>
           <li>想全部重新洗牌，到「庫存」按「打亂重放」，指定過的格子也會一起重放。</li>
         </ul>
 
@@ -883,7 +890,7 @@
           <li><b>有登入：</b>用同一個 Google 帳號登入，手機、平板、電腦看到的是同一份庫存。放禮物、抽獎、改庫存都會自動存檔，不用按任何按鈕。</li>
           <li><b>沒登入：</b>直接就能玩，但關掉網頁後禮物不會保留。關掉之前登入，剛才放的禮物會自動放進你的帳號。</li>
           <li>還沒存好時，「店長專用」旁邊也會出現紅色「!」。先不要關網頁，有網路就會自動再存。</li>
-          <li>登入後，禮物、照片和紀錄只存在你自己的 Google 雲端硬碟，做網頁的人看不到。</li>
+          <li>登入後，禮物、照片和紀錄只存在你自己的 Google 雲端硬碟。</li>
           <li>「店長專用」看得到每格的禮物，用完記得按回「開始抽」。</li>
           <li>登入後不小心弄亂或清空了，按右上角的雲朵，再按「找回舊庫存」。</li>
           <li>共用的平板用完要登出：按右上角的雲朵，再按「登出」。資料還會在你的帳號裡。</li>
@@ -2516,28 +2523,61 @@
 
       /* ---------- 換格子裡的禮物 ---------- */
       let pickIdx = -1;
+      let newForCell = -1; // 從格子新增禮物時，記住是哪一格
       function openPicker(idx) {
         pickIdx = idx;
         $('pickTitle').textContent = `第 ${idx + 1} 格要放什麼？`;
-        const cards = state.items.filter((it) => it.qty > 0).map((it) => `
-          <button type="button" class="pick-card" data-gid="${it.id}">
-            <span class="pic">${giftVisual(it)}</span><b>${esc(it.name || '未命名')}</b><small>庫存 ${it.qty}</small>
-          </button>`).join('');
-        $('pickGrid').innerHTML = `${cards}<button type="button" class="pick-card" data-gid=""><span class="pic">${artSvg('again')}</span><b>再抽一次</b><small>不用庫存</small></button>`;
+        const card = (attr, pic, name, note) => `<button type="button" class="pick-card" ${attr}><span class="pic">${pic}</span><b>${esc(name)}</b><small>${note}</small></button>`;
+        const inStock = state.items.filter((it) => it.qty > 0);
+        const ready = SAMPLE_GIFTS.map((s, i) => ({ ...s, i })).filter((s) => !inStock.some((it) => it.name === s.name));
+        $('pickGrid').innerHTML = inStock.map((it) => card(`data-gid="${it.id}"`, giftVisual(it), it.name || '未命名', `庫存 ${it.qty}`)).join('')
+          + card('data-new="1"', '<svg class="pick-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>', '新的禮物', '自己取名或拍照')
+          + card('data-gid=""', artSvg('again'), '再抽一次', '不用庫存')
+          + `<h4>現成的禮物，點一下就放進去</h4>`
+          + ready.map((s) => card(`data-ready="${s.i}"`, artSvg(s.art), s.name, '放 1 份')).join('');
         show('pickModal');
+        $('pickGrid').scrollTop = 0;
+      }
+      // 把某樣禮物的一份放進指定的格子；原本那一份收回庫存（範例直接收掉）
+      function putInCell(idx, it) {
+        const old = state.cells[idx];
+        const was = itemOf(old);
+        if (it && !old.poked && old.gid === it.id) { old.fixed = true; return; }
+        if (it && !it.qty) return;
+        if (it) it.qty--;
+        if (!(was && was.sample && !was.qty)) returnToStock(old);
+        sealCell(idx, it ? it.id : '', true);
+      }
+      function newInCell(idx, gift) {
+        let it = gift.name && state.items.find((x) => x.name === gift.name);
+        if (it) {
+          it.qty = Math.min(999, it.qty + gift.qty);
+          if (!it.image && gift.image) it.image = gift.image;
+        } else {
+          it = { id: newId(), name: gift.name || '', art: gift.art || '', emoji: '', image: gift.image || '', zy: gift.zy || {}, qty: gift.qty };
+          state.items.push(it);
+        }
+        it.sample = false;
+        addLog('add', it, gift.qty);
+        putInCell(idx, it);
+        if (stockTotal()) fillFromStock();
       }
       $('pickGrid').addEventListener('click', (e) => {
         const card = e.target.closest('.pick-card');
-        const old = state.cells[pickIdx];
-        if (!card || card.disabled || !old) return;
+        if (!card || !state.cells[pickIdx]) return;
         playClickSound();
-        const it = state.items.find((x) => x.id === card.dataset.gid);
-        returnToStock(old);
-        if (it) it.qty--;
-        sealCell(pickIdx, it ? it.id : '', true);
+        hide('pickModal');
+        if (card.dataset.new) {
+          openGiftEditor(null);
+          newForCell = pickIdx;
+          $('giftTitle').textContent = `第 ${pickIdx + 1} 格放新的禮物`;
+          $('giftQtyLabel').textContent = '共幾份（1 份放這格）';
+          return;
+        }
+        if (card.dataset.ready) newInCell(pickIdx, { ...SAMPLE_GIFTS[card.dataset.ready], qty: 1 });
+        else putInCell(pickIdx, state.items.find((x) => x.id === card.dataset.gid));
         saveState();
         renderUI();
-        hide('pickModal');
       });
 
       /* ---------- 庫存 ---------- */
@@ -2615,6 +2655,8 @@
       /* ---------- 單一禮物：新增／編輯 ---------- */
       let draft = null;
       function openGiftEditor(item, image) {
+        newForCell = -1;
+        $('giftQtyLabel').textContent = item ? '庫存幾份' : '共幾份';
         draft = item ? { ...item } : { id: '', name: '', art: '', emoji: '', image: image || '', qty: 1 };
         $('giftTitle').textContent = item ? '編輯禮物' : '新增禮物到庫存';
         $('giftName').value = draft.name;
@@ -2679,6 +2721,11 @@
             state.log.forEach((x) => { if (x.gid === twin.id) x.gid = it.id; });
             state.items = state.items.filter((x) => x !== twin);
           }
+          saveState();
+          renderUI();
+        } else if (newForCell >= 0) {
+          newInCell(newForCell, { ...draft, qty: Math.max(1, draft.qty) });
+          newForCell = -1;
           saveState();
           renderUI();
         } else {
