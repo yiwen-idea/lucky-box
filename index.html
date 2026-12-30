@@ -1319,14 +1319,19 @@
 
       // 一開始的範例：剛好放滿每一格，庫存是 0
       function sampleBox() {
-        const n = state.count;
-        state.items = sampleItems(0);
-        state.items.forEach((it, i) => { it.qty = Math.floor(n / SAMPLE_GIFTS.length) + (i < n % SAMPLE_GIFTS.length ? 1 : 0); });
+        // 固定 12 種各 1 份：格子比 12 少，多的進庫存；比 12 多，剩下的是「再抽一次」
+        state.items = sampleItems(1);
         state.cells = [];
         reshuffle();
       }
-      // 還沒放過自己的禮物，也沒有庫存
-      const onlySamples = () => state.items.length > 0 && !stockTotal() && state.items.every((it) => it.sample);
+      // 還沒放過自己的禮物
+      const onlySamples = () => state.items.length > 0 && state.items.every((it) => it.sample);
+
+      // 以前的範例每種放 3 份；還沒換成自己的禮物，就改成現在的每格 1 份、庫存 0
+      function tidyOldSamples() {
+        const old = state.items.length && state.items.every((it) => it.sample !== false && !it.image && SAMPLE_GIFTS.some((s) => s.name === it.name));
+        if (old && giftsLeft() > SAMPLE_GIFTS.length) sampleBox();
+      }
 
       // 從庫存隨機抽一份（數量多的較容易抽到）
       function drawFromStock() {
@@ -1457,6 +1462,7 @@
         if (state.cells.length !== state.count) setCount(state.count);
         // 上次戳開後還沒按「收下」就關掉的格子
         state.cells.forEach((c, i) => { if (c.pending) settleCell(i); });
+        tidyOldSamples();
         fillFromStock(); // 上次補了貨，還沒關庫存視窗就離開
       }
 
@@ -1898,6 +1904,7 @@
         state = { ...state, ...shared };
         if (![9, 12, 20, 30].includes(state.count)) state.count = 12;
         cloud.rev = Math.max(cloud.rev, Number(data.rev) || 0);
+        tidyOldSamples();
         cloud.last = JSON.parse(JSON.stringify(data));
         cloud.savedAt = Number(data.savedAt) || 0;
       }
@@ -2537,14 +2544,13 @@
         show('pickModal');
         $('pickGrid').scrollTop = 0;
       }
-      // 把某樣禮物的一份放進指定的格子；原本那一份收回庫存（範例直接收掉）
+      // 把某樣禮物的一份放進指定的格子；原本那一份收回庫存
       function putInCell(idx, it) {
         const old = state.cells[idx];
-        const was = itemOf(old);
         if (it && !old.poked && old.gid === it.id) { old.fixed = true; return; }
         if (it && !it.qty) return;
         if (it) it.qty--;
-        if (!(was && was.sample && !was.qty)) returnToStock(old);
+        returnToStock(old);
         sealCell(idx, it ? it.id : '', true);
       }
       function newInCell(idx, gift) {
@@ -2643,11 +2649,13 @@
       });
       $('fillSampleBtn').addEventListener('click', () => {
         playClickSound();
-        sampleItems(3).forEach((s) => {
+        if (state.items.every((it) => it.sample)) sampleBox(); // 沒有自己的禮物：重新排滿，庫存 0
+        else sampleItems(1).forEach((s) => {
           const same = state.items.find((it) => it.name === s.name);
-          if (same) same.qty += 3; else state.items.push(s);
+          if (same) same.qty += 1; else state.items.push(s);
         });
         saveState();
+        renderUI();
         renderStock();
       });
 
@@ -3216,7 +3224,7 @@
       $('modePlayBtn').addEventListener('click', () => setMode('play'));
       $('refillBtn').addEventListener('click', () => {
         if (revealing) return;
-        const replay = onlySamples();
+        const replay = onlySamples() && !giftsLeft();
         if (!stockTotal() && !replay) { setMode('edit'); openStock(); return; }
         playClickSound();
         if (replay) sampleBox(); else reshuffle();
@@ -3242,9 +3250,8 @@
       document.querySelectorAll('.count-btn').forEach((btn) => btn.addEventListener('click', () => {
         if (revealing) return;
         playClickSound();
-        const fresh = onlySamples() && !state.log.length;
         setCount(Number(btn.dataset.count));
-        if (fresh) sampleBox(); else fillFromStock();
+        fillFromStock();
         saveState();
         renderUI();
       }));
