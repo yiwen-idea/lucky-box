@@ -704,6 +704,44 @@
     .is-mid .sum-grid { grid-template-columns: repeat(3, 1fr); } .is-mid .sum-grid button, .is-mid .sum-grid button:last-child { grid-column: auto; }
     .sum-key span { display: flex; align-items: center; justify-content: center; height: var(--bh, 80px); font-size: min(44px, calc(var(--bh, 80px) * 0.6)); font-weight: 900; line-height: 1; color: #4f3a2c; }
     .sum-label { line-height: 1.35; display: inline-block; }
+
+    /* 換玩法按鈕與選單 */
+    #themeMenu p { margin: 0; padding: 7px 12px 8px; border-bottom: 1px solid rgba(255, 250, 241, 0.22); margin-bottom: 4px; color: #f3e3c8; font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+
+    /* 確認照片：每個框和每一列都有 ✕ */
+    .scan-tools { display: flex; gap: 8px; } .scan-tools.hidden, #looseRow.hidden { display: none; }
+    .scan-tools button { min-height: 44px; white-space: nowrap; padding-left: 4px; padding-right: 4px; }
+    .scan-box button { position: absolute; z-index: 2; right: -15px; top: -15px; width: 40px; height: 40px; display: grid; place-items: center; background: none; border: 0; padding: 0; }
+    .scan-box button svg { width: 27px; height: 27px; padding: 6px; border-radius: 50%; background: #b3403a; box-shadow: 0 0 0 2px #fff; fill: none; stroke: #fff; stroke-width: 3.6; stroke-linecap: round; }
+    .scan-box.at-r button { right: -4px; } .scan-box.at-t button { top: -4px; } .scan-box.whole span { left: 6px; top: 6px; }
+    .scan-body { overflow-x: hidden; padding-top: 2px; } .scan-body > div { min-width: 0; overflow-x: clip; }
+    .scan-row .del { margin-right: 0; width: 34px; }
+    .scan-row .del { flex: none; width: 40px; height: 44px; margin-right: -6px; display: grid; place-items: center; background: none; border: 0; }
+    .scan-row .del svg { width: 26px; height: 26px; padding: 6px; border-radius: 50%; background: #f1e8e2; fill: none; stroke: #a5443d; stroke-width: 3.4; stroke-linecap: round; }
+    @media (max-width: 420px) { .scan-row { gap: 6px; } .scan-row .no { width: 16px; } .scan-row img { width: 46px; height: 46px; } .scan-row input[type="number"] { width: 48px; padding: 8px 2px; } }
+
+    /* 庫存最上面三個主要功能：各一個顏色，圖示放大在上面 */
+    .stock-tools { gap: 10px; margin: 4px 0 14px; }
+    .stock-tools > * { --c: #2f6f6a; --d: #21524e; flex-direction: column; gap: 5px; min-height: 84px; padding: 9px 4px 8px; border: 0; border-radius: 18px; background: var(--c); color: #fffaf1; font-size: 18px; font-weight: 900; letter-spacing: 1px; box-shadow: 0 4px 0 var(--d); cursor: pointer; transition: transform 0.08s, box-shadow 0.08s; }
+    .stock-tools > :nth-child(2) { --c: #b3593f; --d: #87402c; }
+    .stock-tools > :nth-child(3) { --c: #a8701f; --d: #7d5214; }
+    .stock-tools .bar-ico { width: 34px; height: 34px; }
+    .stock-tools > *:active { background: var(--c); transform: translateY(3px); box-shadow: 0 1px 0 var(--d); }
+    @media (max-width: 359px) { .stock-tools { gap: 7px; } .stock-tools > * { font-size: 16px; min-height: 76px; letter-spacing: 0; } .stock-tools .bar-ico { width: 29px; height: 29px; } }
+    @media (max-height: 480px) { .stock-tools > * { flex-direction: row; min-height: 50px; } .stock-tools .bar-ico { width: 26px; height: 26px; } }
+
+    /* 提醒按「開始」：在店長畫面時，邊框有一道金光一直繞；按下去後再繞一圈就停 */
+    @property --spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+    #modePlayBtn::after { content: ''; position: absolute; inset: -3px; padding: 3px; border-radius: 12px; pointer-events: none; opacity: 0; background: conic-gradient(from var(--spin), #d99a2b 0 52%, #ffe9a8 72%, #fffdf2 80%, #ffe08a 88%, #d99a2b 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+    #modePlayBtn:not(.on) { background: #fff6dc; color: #6b4312; animation: start-glow 1.7s ease-in-out infinite; }
+    #modePlayBtn:not(.on)::after { opacity: 1; animation: start-spin 1.7s linear infinite; }
+    #modePlayBtn.on::after { animation: start-spin 0.8s linear 2, start-fade 1.6s ease-in forwards; }
+    @keyframes start-spin { to { --spin: 360deg; } }
+    @keyframes start-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes start-glow { 0%, 100% { box-shadow: 0 0 3px 1px rgba(232, 168, 48, 0.35); } 50% { box-shadow: 0 0 11px 4px rgba(240, 178, 56, 0.75); } }
+    @media (prefers-reduced-motion: reduce) { #modePlayBtn:not(.on), #modePlayBtn:not(.on)::after, #modePlayBtn.on::after { animation: none; } #modePlayBtn:not(.on) { box-shadow: 0 0 8px 3px rgba(240, 178, 56, 0.6); } }
+    .top-bar #modePlayBtn { z-index: 1; }
     .tear-cover { position: absolute; inset: 0; }
     .tear-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
     .paper-scrap {
@@ -776,7 +814,7 @@
     @media (max-width: 420px) { .top-bar #acctBtn { gap: 4px; padding: 0 8px; font-size: 13px; } }
     @media (max-width: 350px) { #acctBtn:is([data-kind="guest"], [data-kind="signin"], [data-kind="off"]) .bar-ico { display: none; } }
   </style>
-  <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.inset-x-0{left:0;right:0}.bottom-0{bottom:0}.bottom-5{bottom:1.25rem}.left-0{left:0}.left-1\/2{left:50%}.top-0{top:0}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.z-\[70\]{z-index:70}.col-span-full{grid-column:1/-1}.mx-auto{margin-left:auto;margin-right:auto}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.ml-auto{margin-left:auto}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.block{display:block}.inline{display:inline}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-28{height:7rem}.h-40{height:10rem}.h-44{height:11rem}.h-5{height:1.25rem}.h-full{height:100%}.max-h-\[85vh\]{max-height:85vh}.max-h-\[88vh\]{max-height:88vh}.max-h-\[92vh\]{max-height:92vh}.max-h-\[94vh\]{max-height:94vh}.min-h-0{min-height:0}.w-28{width:7rem}.w-40{width:10rem}.w-5{width:1.25rem}.w-full{width:100%}.w-max{width:-moz-max-content;width:max-content}.min-w-0{min-width:0}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-\[90vw\]{max-width:90vw}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.grow{flex-grow:1}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.resize{resize:both}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-4{gap:1rem}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.whitespace-nowrap{white-space:nowrap}.break-all{word-break:break-all}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-stone-200{--tw-border-opacity:1;border-color:rgb(231 229 228/var(--tw-border-opacity,1))}.border-stone-300{--tw-border-opacity:1;border-color:rgb(214 211 209/var(--tw-border-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-black\/55{background-color:rgba(0,0,0,.55)}.bg-black\/60{background-color:rgba(0,0,0,.6)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-orange-700{--tw-bg-opacity:1;background-color:rgb(194 65 12/var(--tw-bg-opacity,1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244/var(--tw-bg-opacity,1))}.bg-stone-800{--tw-bg-opacity:1;background-color:rgb(41 37 36/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/85{background-color:hsla(0,0%,100%,.85)}.p-1{padding:.25rem}.p-2{padding:.5rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-8{padding-top:2rem}.pb-8,.py-8{padding-bottom:2rem}.text-center{text-align:center}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.leading-relaxed{line-height:1.625}.tracking-wide{letter-spacing:.025em}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133/var(--tw-text-opacity,1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108/var(--tw-text-opacity,1))}.text-stone-600{--tw-text-opacity:1;color:rgb(87 83 78/var(--tw-text-opacity,1))}.text-stone-700{--tw-text-opacity:1;color:rgb(68 64 60/var(--tw-text-opacity,1))}.text-stone-800{--tw-text-opacity:1;color:rgb(41 37 36/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.accent-amber-500{accent-color:#f59e0b}.accent-stone-600{accent-color:#57534e}.opacity-90{opacity:.9}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-2xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-\[0_4px_0_\#b45309\]{--tw-shadow:0 4px 0 #b45309;--tw-shadow-colored:0 4px 0 var(--tw-shadow-color)}.shadow-\[0_4px_0_\#b45309\],.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.outline-none{outline:2px solid transparent;outline-offset:2px}.outline{outline-style:solid}.\!ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color)!important;--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color)!important;box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)!important}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.1)) drop-shadow(0 1px 1px rgba(0,0,0,.06))}.drop-shadow,.grayscale{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.grayscale{--tw-grayscale:grayscale(100%)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}.focus\:border-amber-500:focus{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.disabled\:opacity-40:disabled{opacity:.4}@media (min-width:640px){.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}.sm\:gap-2\.5{gap:.625rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}</style>
+  <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.inset-x-0{left:0;right:0}.bottom-0{bottom:0}.bottom-5{bottom:1.25rem}.left-0{left:0}.left-1\/2{left:50%}.top-0{top:0}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.z-\[70\]{z-index:70}.col-span-full{grid-column:1/-1}.mx-auto{margin-left:auto;margin-right:auto}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.ml-auto{margin-left:auto}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.block{display:block}.inline{display:inline}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-28{height:7rem}.h-40{height:10rem}.h-44{height:11rem}.h-5{height:1.25rem}.h-full{height:100%}.max-h-\[85vh\]{max-height:85vh}.max-h-\[88vh\]{max-height:88vh}.max-h-\[92vh\]{max-height:92vh}.max-h-\[94vh\]{max-height:94vh}.min-h-0{min-height:0}.w-28{width:7rem}.w-40{width:10rem}.w-5{width:1.25rem}.w-full{width:100%}.w-max{width:-moz-max-content;width:max-content}.min-w-0{min-width:0}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-\[90vw\]{max-width:90vw}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.grow{flex-grow:1}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.resize{resize:both}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-4{gap:1rem}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.whitespace-nowrap{white-space:nowrap}.break-all{word-break:break-all}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-stone-200{--tw-border-opacity:1;border-color:rgb(231 229 228/var(--tw-border-opacity,1))}.border-stone-300{--tw-border-opacity:1;border-color:rgb(214 211 209/var(--tw-border-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-black\/55{background-color:rgba(0,0,0,.55)}.bg-black\/60{background-color:rgba(0,0,0,.6)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-orange-700{--tw-bg-opacity:1;background-color:rgb(194 65 12/var(--tw-bg-opacity,1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244/var(--tw-bg-opacity,1))}.bg-stone-800{--tw-bg-opacity:1;background-color:rgb(41 37 36/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/85{background-color:hsla(0,0%,100%,.85)}.p-1{padding:.25rem}.p-2{padding:.5rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-8{padding-top:2rem}.pb-8,.py-8{padding-bottom:2rem}.text-center{text-align:center}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.leading-relaxed{line-height:1.625}.tracking-wide{letter-spacing:.025em}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133/var(--tw-text-opacity,1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108/var(--tw-text-opacity,1))}.text-stone-600{--tw-text-opacity:1;color:rgb(87 83 78/var(--tw-text-opacity,1))}.text-stone-700{--tw-text-opacity:1;color:rgb(68 64 60/var(--tw-text-opacity,1))}.text-stone-800{--tw-text-opacity:1;color:rgb(41 37 36/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.accent-amber-500{accent-color:#f59e0b}.accent-stone-600{accent-color:#57534e}.opacity-90{opacity:.9}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-2xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-\[0_4px_0_\#b45309\]{--tw-shadow:0 4px 0 #b45309;--tw-shadow-colored:0 4px 0 var(--tw-shadow-color)}.shadow-\[0_4px_0_\#b45309\],.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.outline-none{outline:2px solid transparent;outline-offset:2px}.outline{outline-style:solid}.\!ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color)!important;--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color)!important;box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)!important}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.1)) drop-shadow(0 1px 1px rgba(0,0,0,.06))}.drop-shadow,.grayscale{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.grayscale{--tw-grayscale:grayscale(100%)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.ease-in{transition-timing-function:cubic-bezier(.4,0,1,1)}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}.focus\:border-amber-500:focus{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.disabled\:opacity-40:disabled{opacity:.4}@media (min-width:640px){.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}.sm\:gap-2\.5{gap:.625rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}</style>
 </head>
 <body class="theme-retro">
   <div class="app-shell max-w-3xl mx-auto pb-8">
@@ -1017,8 +1055,8 @@
       <div class="scan-body flex-1 min-h-0">
         <div>
           <div class="text-center"><div id="scanStage"><img id="scanImg" alt="禮物照片" draggable="false" /></div></div>
-          <label class="flex items-center gap-2 mt-3 text-xs font-bold text-stone-600">分開 <input id="looseRange" type="range" min="0" max="12" step="1" class="flex-1 accent-stone-600" aria-label="分組鬆緊" /> 合成一組</label>
-          <div class="flex gap-2 mt-2">
+          <label id="looseRow" class="flex items-center gap-2 mt-3 text-xs font-bold text-stone-600">分開 <input id="looseRange" type="range" min="0" max="12" step="1" class="flex-1 accent-stone-600" aria-label="分組鬆緊" /> 合成一組</label>
+          <div id="pickTools" class="scan-tools mt-2 hidden">
             <button id="mergeBoxBtn" type="button" class="btn-retro flex-1 py-2 rounded-xl bg-stone-100 text-stone-700 font-bold text-sm disabled:opacity-40">合併選取</button>
             <button id="removeBoxBtn" type="button" class="btn-retro flex-1 py-2 rounded-xl bg-rose-100 text-rose-700 font-bold text-sm disabled:opacity-40">刪除選取</button>
           </div>
@@ -1073,8 +1111,8 @@
         <h3>特色</h3>
         <div class="help-features">
           <div><i data-art="gift"></i><p><b>真的像在戳紙盒</b>紙會撕開、有紙屑和沙沙聲，每個破洞都不一樣。</p></div>
-          <div><i data-art="gummy"></i><p><b>也有夾娃娃機</b>在上面的選單選「夾娃娃機」，有童話、海洋、甜點三種機台。搖桿往上推（或按上箭頭），爪子往裡面走；往下推就往外面走，左右也一樣。也可以直接點娃娃。位置對好，按紅色大按鈕就會下去夾。夾到後打開，就看到禮物。禮物和庫存都是同一份。</p></div>
-          <div><i data-art="sticker"></i><p><b>也可以丟黏黏球</b>在上面的選單選「丟黏黏球」。靶上是 0 到 4 分，把球往上滑（也可以直接點靶），加起來是幾，就點幾號禮物，算錯可以再試。丟兩顆球放 9 份（0 到 8 號），丟三顆球放 12 份（1 到 12 號，最少會有 1 分）。三顆球分兩段算：先丟兩顆加起來，再丟第三顆加上去。</p></div>
+          <div><i data-art="gummy"></i><p><b>也有夾娃娃機</b>按上面的「換玩法」，選「夾娃娃機」，有童話、海洋、甜點三種機台。搖桿往上推（或按上箭頭），爪子往裡面走；往下推就往外面走，左右也一樣。也可以直接點娃娃。位置對好，按紅色大按鈕就會下去夾。夾到後打開，就看到禮物。禮物和庫存都是同一份。</p></div>
+          <div><i data-art="sticker"></i><p><b>也可以丟黏黏球</b>按上面的「換玩法」，選「丟黏黏球」。靶上是 0 到 4 分，把球往上滑（也可以直接點靶），加起來是幾，就點幾號禮物，算錯可以再試。丟兩顆球放 9 份（0 到 8 號），丟三顆球放 12 份（1 到 12 號，最少會有 1 分）。三顆球分兩段算：先丟兩顆加起來，再丟第三顆加上去。</p></div>
           <div><i data-art="sticker"></i><p><b>五款紙盒封面</b>柑仔店、動物、郵包、星空、紅包，隨時可以換。</p></div>
           <div><i data-art="pencil"></i><p><b>拍照就能放禮物</b>一次拍一堆，自動框出每一份。靠在一起的筆算一組。</p></div>
           <div><i data-art="car"></i><p><b>自動補貨</b>禮物拿走，格子自動封好補上新的。快沒了會提醒。</p></div>
@@ -1086,7 +1124,7 @@
         <ol>
           <li>想留住禮物，先按右上角的「登入」，選自己的 Google 帳號。只是試玩可以跳過。</li>
           <li>按「店長專用」→「庫存」→「拍一堆」。禮物分開擺在素色桌面，從正上方拍。</li>
-          <li>檢查框框。框錯可以合併、刪除，漏掉的用手指拖一個框。</li>
+          <li>檢查框框。多的按 ✕ 拿掉，漏掉的用手指框起來。背景雜的話，會把整張照片當一份。</li>
           <li>填名稱和份數，按「放進庫存」。格子會先放滿，多的留在庫存。</li>
           <li>按「開始抽」，就可以給孩子玩了。</li>
         </ol>
@@ -3361,7 +3399,7 @@
       function renderUI(freshIdx = -1) {
         document.body.className = `theme-${isClaw() ? `claw skin-${state.theme}` : isThrow() ? 'target' : state.theme}${state.zhuyin ? ' zy-on' : ''}${state.mode === 'edit' ? ' is-edit' : ''}`;
         $('themeSelect').value = state.theme;
-        $('themeBtn').innerHTML = `<span>${$('themeSelect').selectedOptions[0].text}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.500 4.500 6 8l3.500-3.500"/></svg>`;
+        $('themeBtn').innerHTML = `<span>換玩法</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.500 4.500 6 8l3.500-3.500"/></svg>`;
         $('zhuyinToggleBtn').textContent = state.zhuyin ? 'ㄅㄆㄇ 開' : 'ㄅㄆㄇ 關';
         $('soundToggleBtn').innerHTML = `<svg class="bar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="${state.sound ? 'M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11' : 'M16 9.500l5 5M21 9.500l-5 5'}"/></svg>`;
 
@@ -3931,6 +3969,10 @@
           }
           if (area >= n * 0.0012) boxes.push({ x: x0 / w, y: y0 / h, w: (x1 - x0 + 1) / w, h: (y1 - y0 + 1) / h });
         }
+        return inOrder(boxes);
+      }
+
+      function inOrder(boxes) {
         // 由上到下、由左到右編號
         boxes.sort((a, b) => a.y + a.h / 2 - b.y - b.h / 2);
         const rows = [];
@@ -3942,26 +3984,164 @@
       }
 
       const newBox = (b) => ({ ...b, name: '', qty: 1, on: false });
-      const messy = (boxes) => !boxes.length || boxes.some((b) => b.w * b.h > 0.8);
+      const WHOLE = { x: 0, y: 0, w: 1, h: 1 };
+      const wholeBox = (old) => ({ ...newBox(WHOLE), name: (old && old.name) || '', qty: (old && old.qty) || 1, whole: true });
+
+      // 有沒有把握：框的四周要是乾淨的底面才算找對；背景太雜就不要亂猜
+      function unsure(boxes, { mask, w, h, plain }) {
+        if (!boxes.length || boxes.some((b) => b.w * b.h > 0.8)) return true;
+        if (plain < 0.25 && boxes.length < 4) return true;
+        const near = (b, x, y, e) => x >= b.x - e && x <= b.x + b.w + e && y >= b.y - e && y <= b.y + b.h + e;
+        const clear = boxes.map((b) => {
+          const e = 0.022;
+          let ok = 0, all = 0;
+          for (let y = Math.round((b.y - e) * h); y <= (b.y + b.h + e) * h; y++) for (let x = Math.round((b.x - e) * w); x <= (b.x + b.w + e) * w; x++) {
+            if (x >= 0 && y >= 0 && x < w && y < h && boxes.some((o) => near(o, x / w, y / h, 0.006))) continue;
+            all++;
+            if (x >= 0 && y >= 0 && x < w && y < h && !mask[y * w + x]) ok++;
+          }
+          return all ? ok / all : 1;
+        });
+        return clear.reduce((a, b) => a + b, 0) / clear.length < 0.82;
+      }
+
+      // 背景有紋路、影子時的第二種找法：一層一層試亮度和顏色，
+      // 找「邊線清楚、形狀完整」的一塊。木紋、影子的邊線淡，就不會被算進去
+      function findSolid(img) {
+        const k = Math.min(1, 240 / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(8, Math.round(img.naturalWidth * k)), h = Math.max(8, Math.round(img.naturalHeight * k)), n = w * h;
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        const ctx = cv.getContext('2d', { willReadFrequently: true });
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, w, h);
+        const px = ctx.getImageData(0, 0, w, h).data;
+        let ch = [0, 1, 2].map(() => new Float32Array(n));
+        for (let i = 0; i < n; i++) {
+          const r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2], y = 0.299 * r + 0.587 * g + 0.114 * b;
+          ch[0][i] = y; ch[1][i] = (b - y) * 1.3; ch[2][i] = (r - y) * 1.5;
+        }
+        const soft = (c) => {
+          const o = new Float32Array(n);
+          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            let s = 0, m = 0;
+            for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const u = x + dx, v = y + dy; if (u >= 0 && v >= 0 && u < w && v < h) { s += c[v * w + u]; m++; } }
+            o[y * w + x] = s / m;
+          }
+          return o;
+        };
+        ch = ch.map((c) => soft(c));
+        // 每一點兩側 2 格的顏色差，就是邊線有多清楚
+        const edge = new Float32Array(n);
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const a = y * w + Math.max(0, x - 2), b = y * w + Math.min(w - 1, x + 2), c = Math.max(0, y - 2) * w + x, d = Math.min(h - 1, y + 2) * w + x;
+          let s = 0;
+          for (const p of ch) s += (p[a] - p[b]) ** 2 + (p[c] - p[d]) ** 2;
+          edge[y * w + x] = Math.sqrt(s);
+        }
+        const found = [];
+        const label = new Int32Array(n), stack = new Int32Array(n), mark = new Int32Array(n);
+        let id = 0, tag = 0;
+        const look = (on) => {
+          label.fill(0);
+          for (let s0 = 0; s0 < n; s0++) {
+            if (label[s0] || !on(s0)) continue;
+            id++;
+            let top = 0, area = 0, x0 = w, x1 = 0, y0 = h, y1 = 0;
+            stack[top++] = s0; label[s0] = id;
+            while (top) {
+              const i = stack[--top], x = i % w, y = (i / w) | 0;
+              area++;
+              if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+              if (x > 0 && !label[i - 1] && on(i - 1)) { label[i - 1] = id; stack[top++] = i - 1; }
+              if (x < w - 1 && !label[i + 1] && on(i + 1)) { label[i + 1] = id; stack[top++] = i + 1; }
+              if (y > 0 && !label[i - w] && on(i - w)) { label[i - w] = id; stack[top++] = i - w; }
+              if (y < h - 1 && !label[i + w] && on(i + w)) { label[i + w] = id; stack[top++] = i + w; }
+            }
+            const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+            if (area < n * 0.006 || bw * bh < n * 0.012 || bw * bh > n * 0.7 || Math.min(bw, bh) < 7) continue;
+            // 碰到兩邊以上的，是桌子、影子或背景
+            if ((x0 === 0) + (y0 === 0) + (x1 === w - 1) + (y1 === h - 1) > 1) continue;
+            // 從外面走進來，走不到的洞（字、圖案）都算在裡面
+            tag++;
+            let t2 = 0, line = 0, clear = 0, sum = 0, outside = 0;
+            const into = (x, y) => {
+              if (x < x0 - 1 || y < y0 - 1 || x > x1 + 1 || y > y1 + 1) return;
+              if (x < 0 || y < 0 || x >= w || y >= h) return;
+              const i = y * w + x;
+              if (mark[i] === tag) return;
+              if (label[i] === id) { mark[i] = tag; line++; sum += edge[i]; if (edge[i] >= 34) clear++; return; }
+              mark[i] = tag; stack[t2++] = i;
+              if (x >= x0 && x <= x1 && y >= y0 && y <= y1) outside++;
+            };
+            for (let x = x0 - 1; x <= x1 + 1; x++) { into(x, y0 - 1); into(x, y1 + 1); }
+            for (let y = y0 - 1; y <= y1 + 1; y++) { into(x0 - 1, y); into(x1 + 1, y); }
+            while (t2) { const i = stack[--t2], x = i % w, y = (i / w) | 0; into(x - 1, y); into(x + 1, y); into(x, y - 1); into(x, y + 1); }
+            if (line < 20) continue;
+            const full = (bw * bh - outside) / (bw * bh), sharp = clear / line;
+            // 周長和面積比起來太長，就是彎彎曲曲的雜紋
+            const round = line / (2 * Math.sqrt(Math.PI * full * bw * bh));
+            if (sharp < 0.8 || full < 0.5 || round > 1.75) continue;
+            found.push({ x: x0 / w, y: y0 / h, w: bw / w, h: bh / h, size: bw * bh * full, score: sharp * Math.min(1, sum / line / 70) / Math.max(1, round * 0.9) });
+          }
+        };
+        ch.forEach((c, k2) => {
+          const sorted = Float32Array.from(c).sort(), lo = sorted[(n * 0.01) | 0], hi = sorted[(n * 0.99) | 0];
+          const step = Math.max(k2 ? 7 : 8, (hi - lo) / 24);
+          for (let t = lo + step; t < hi; t += step) { look((i) => c[i] > t); look((i) => c[i] <= t); }
+        });
+        // 同一塊會在好幾層出現：留邊線最清楚的；大的裡面包著小的，留外面那個
+        const cross = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+        const uniq = [];
+        found.sort((a, b) => b.score - a.score).forEach((a) => {
+          if (!uniq.some((b) => { const c = cross(a, b); return c / (a.w * a.h + b.w * b.h - c) > 0.55; })) uniq.push(a);
+        });
+        const inside = (a, b) => a !== b && a.size < b.size && cross(a, b) > 0.6 * a.w * a.h;
+        // 一張紙上擺了三樣以上，要的是上面那些東西，不是那張紙
+        const sheets = uniq.filter((b) => uniq.filter((a) => inside(a, b) && !uniq.some((m) => m !== b && inside(a, m) && inside(m, b))).length > 2);
+        const left = uniq.filter((b) => !sheets.includes(b));
+        const boxes = left.filter((a) => !left.some((b) => inside(a, b)));
+        // 框以外還有很多清楚的邊線，就是背景有別的東西，不能算有把握
+        let rest = 0, busy = 0;
+        for (let i = 0; i < n; i++) {
+          const x = (i % w) / w, y = ((i / w) | 0) / h;
+          if (boxes.some((b) => x >= b.x - 0.025 && x <= b.x + b.w + 0.025 && y >= b.y - 0.02 && y <= b.y + b.h + 0.02)) continue;
+          rest++;
+          if (edge[i] >= 34) busy++;
+        }
+        boxes.busy = busy / Math.max(1, rest);
+        return boxes;
+      }
 
       function openScan(file) {
         if (scan) URL.revokeObjectURL(scan.url);
         const url = URL.createObjectURL(file);
         const img = new Image();
         img.onload = () => {
-          scan = { url, img, mask: buildMask(img), boxes: [] };
+          scan = { url, img, mask: buildMask(img), boxes: [], solid: null };
           $('scanImg').src = url;
           $('looseRange').value = 3;
+          show('scanModal'); // 先打開才量得到框的大小
           rescan();
-          show('scanModal');
         };
         img.onerror = () => { URL.revokeObjectURL(url); showNotice('這張照片打不開，請換一張 JPG 或 PNG 照片。'); };
         img.src = url;
       }
 
       function rescan() {
-        const found = findBoxes(scan.mask, Number($('looseRange').value));
-        scan.messy = messy(found);
+        let found = findBoxes(scan.mask, Number($('looseRange').value));
+        scan.messy = unsure(found, scan.mask);
+        // 沒把握，或只找到一兩份時，再用「邊線清楚」的方法找一次
+        scan.byEdge = false;
+        if (scan.messy || found.length < 3) {
+          scan.solid = scan.solid || findSolid(scan.img);
+          const clear = scan.solid.filter((b) => b.score > 0.6);
+          if (clear.length && scan.solid.busy < 0.08 && (scan.messy || clear.length > found.length)) {
+            found = inOrder(clear.map(({ x, y, w, h }) => ({ x, y, w, h })));
+            scan.messy = false;
+            scan.byEdge = true;
+          }
+        }
         const old = scan.boxes;
         const overlap = (a, b) => {
           const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
@@ -3969,7 +4149,7 @@
         };
         // 調整鬆緊時，填好的名稱、份數和自己畫的框都留著
         const manual = old.filter((b) => b.manual);
-        scan.boxes = (scan.messy ? [] : found.map(newBox)).filter((b) => !manual.some((o) => overlap(b, o) > 0.3)).concat(manual);
+        scan.boxes = (scan.messy ? (manual.length ? [] : [wholeBox(old.find((b) => b.whole))]) : found.map(newBox)).filter((b) => !manual.some((o) => overlap(b, o) > 0.3)).concat(manual);
         scan.boxes.forEach((b) => {
           const same = !b.manual && old.find((o) => overlap(b, o) > 0.6);
           if (same) { b.name = same.name; b.qty = same.qty; }
@@ -4007,19 +4187,25 @@
       function renderScan() {
         const { boxes } = scan;
         const picked = boxes.filter((b) => b.on).length;
-        $('scanInfo').textContent = scan.messy && !boxes.length
-          ? '自動找不到禮物。可以直接在照片上拖曳框起來，或把禮物分開放在素色的紙上再拍一次。'
-          : `找到 ${boxes.length} 份。框錯了就點一下框框，再選合併或刪除；漏掉的可以直接在照片上拖曳框起來。`;
+        const whole = boxes.length === 1 && boxes[0].whole;
+        $('scanInfo').textContent = whole
+          ? scan.messy ? '背景比較雜，先把整張照片當一份。照片裡有好幾份的話，用手指在照片上一份一份框起來。' : '整張照片當一份。'
+          : boxes.length ? `找到 ${boxes.length} 份。多的按 ✕ 拿掉，漏掉的用手指在照片上框起來。` : '用手指在照片上，把禮物一份一份框起來。';
+        $('looseRow').classList.toggle('hidden', scan.messy || whole || scan.byEdge);
+        $('pickTools').classList.toggle('hidden', !picked);
         $('mergeBoxBtn').disabled = picked < 2;
-        $('removeBoxBtn').disabled = picked < 1;
+        $('mergeBoxBtn').textContent = picked < 2 ? '再點一個就能合併' : `合併這 ${picked} 個`;
+        $('removeBoxBtn').textContent = `拿掉這 ${picked} 個`;
         document.querySelectorAll('#scanStage .scan-box').forEach((el) => el.remove());
         boxes.forEach((b, i) => {
           const el = document.createElement('div');
-          el.className = `scan-box${b.on ? ' on' : ''}`;
+          el.className = `scan-box${b.on ? ' on' : ''}${b.whole ? ' whole' : ''}${b.x + b.w > 0.94 ? ' at-r' : ''}${b.y < 0.05 ? ' at-t' : ''}`;
           el.dataset.i = i;
           el.style.cssText = `left:${b.x * 100}%;top:${b.y * 100}%;width:${b.w * 100}%;height:${b.h * 100}%`;
           el.innerHTML = `<span>${i + 1}</span>`;
           $('scanStage').appendChild(el);
+          // 框太小就先不放 ✕，免得蓋住隔壁；點一下那個框就會出現
+          if (b.on || Math.min(el.offsetWidth, el.offsetHeight) >= 46) el.insertAdjacentHTML('beforeend', `<button type="button" data-del="${i}" aria-label="拿掉第 ${i + 1} 份"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`);
         });
         const list = $('scanList');
         list.innerHTML = '';
@@ -4027,7 +4213,8 @@
           b.image = b.image || cropBox(b);
           const row = document.createElement('div');
           row.className = 'scan-row';
-          row.innerHTML = `<span class="no">${i + 1}</span><img src="${b.image}" alt="" /><input type="text" list="giftNames" placeholder="名稱，例如：鉛筆 5 支" aria-label="第 ${i + 1} 份名稱" /><label>共 <input type="number" min="1" max="999" inputmode="numeric" aria-label="第 ${i + 1} 份有幾份" /> 份</label>`;
+          row.innerHTML = `<span class="no">${i + 1}</span><img src="${b.image}" alt="" /><input type="text" list="giftNames" placeholder="名稱" aria-label="第 ${i + 1} 份名稱" /><label>共 <input type="number" min="1" max="999" inputmode="numeric" aria-label="第 ${i + 1} 份有幾份" /> 份</label><button type="button" class="del" aria-label="拿掉第 ${i + 1} 份"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+          row.querySelector('.del').addEventListener('click', () => dropBox(i));
           const [name, qty] = row.querySelectorAll('input');
           name.value = b.name; qty.value = b.qty;
           name.addEventListener('input', () => { b.name = name.value.trim(); });
@@ -4043,6 +4230,7 @@
         $('confirmScanBtn').disabled = !total;
       }
 
+      function dropBox(i) { playClickSound(); scan.boxes.splice(i, 1); renderScan(); }
       $('looseRange').addEventListener('change', rescan);
       $('mergeBoxBtn').addEventListener('click', () => {
         const on = scan.boxes.filter((b) => b.on);
@@ -4062,8 +4250,9 @@
       };
       $('scanStage').addEventListener('pointerdown', (e) => {
         const [x, y] = stagePos(e);
+        const del = e.target.closest('[data-del]');
         const hit = e.target.closest('.scan-box');
-        drag = { x, y, i: hit ? Number(hit.dataset.i) : -1, el: null };
+        drag = { x, y, del: del ? Number(del.dataset.del) : -1, i: hit ? Number(hit.dataset.i) : -1, el: null };
         $('scanStage').setPointerCapture(e.pointerId);
         e.preventDefault();
       });
@@ -4081,11 +4270,12 @@
       $('scanStage').addEventListener('pointerup', (e) => {
         if (!drag) return;
         const b = dragBox(e);
-        const { el, i } = drag;
+        const { el, i, del } = drag;
         drag = null;
+        if (!el && del >= 0) { dropBox(del); return; }
         if (el) {
-          if (b.w * b.r.width > 14 && b.h * b.r.height > 14) scan.boxes.push({ ...newBox({ x: b.x, y: b.y, w: b.w, h: b.h }), manual: true });
-        } else if (i >= 0) {
+          if (b.w * b.r.width > 14 && b.h * b.r.height > 14) scan.boxes = scan.boxes.filter((o) => !o.whole), scan.boxes.push({ ...newBox({ x: b.x, y: b.y, w: b.w, h: b.h }), manual: true });
+        } else if (i >= 0 && !scan.boxes[i].whole) {
           scan.boxes[i].on = !scan.boxes[i].on;
         } else return;
         renderScan();
@@ -4337,7 +4527,7 @@
       // 風格選單：先選「抽抽樂」或「夾娃娃機」；碰到哪一類才展開那一類的風格
       const toggleThemes = (open) => {
         if (open) {
-          $('themeMenu').innerHTML = [...$('themeSelect').querySelectorAll('optgroup')].map((g) => {
+          $('themeMenu').innerHTML = '<p>先選玩法，再選風格</p>' + [...$('themeSelect').querySelectorAll('optgroup')].map((g) => {
             const list = [...g.children], here = list.some((o) => o.value === state.theme);
             const tick = (on) => `<i class="tick">${on ? '✓' : ''}</i>`;
             if (list.length === 1) return `<button type="button" class="kind" data-theme="${list[0].value}">${tick(here)}${g.label}</button>`;
